@@ -1,15 +1,16 @@
 /**
  * RAW SEASON (전문반) — 구글 시트 + 학원 태블릿 한 대
  *  - 태블릿 화면 = 순위표 (🔥 금요일 연속 출석·점수·지금 연습 중·포폴 영상 1등)
- *  - 내 이름 → 수업 출석 / 연습 시작·끝 / 운동 완료 / 연습일지 → 비밀번호 4자리 → [기록] 탭에 한 줄
- *  - 운동·연습일지는 집에서 해도 됨 → 오늘/어제 골라 체크, 증거는 단톡방 (원장님 확인)
- * 점수 (2026-11-10 원장님): 장르 수업 10P · 전문반 고정수업 20P · 운동 10P · 연습일지 10P · 개인연습(하루 합계 30분+) 10P
+ *  - 내 이름 → 수업 출석 / 연습 시작·끝 / 운동 완료 → 비밀번호 4자리 → [기록] 탭에 한 줄 (연습일지는 2026-12-01 원장님 지시로 뺌)
+ *  - 운동은 집에서 해도 됨 → 오늘/어제 골라 체크, 증거는 단톡방 (원장님 확인)
+ *  - 원장님 몰아 출석 (2026-12-01): 태블릿 RAW 로고 길게 누르기 또는 폰에서 주소 끝 ?admin=1 → 원장님 비밀번호 → 날짜·수업 → 학생 여러 명 체크 → 저장
+ * 점수 (2026-11-10 원장님): 장르 수업 10P · 전문반 고정수업 20P · 운동 10P · 개인연습(하루 합계 30분+) 10P
  *  - 수업 출석: 시작 20분 전~시작 15분 후 정상, 그 뒤 수업 끝까지 지각(점수 절반, 🔥 유지). K-POP 제외. 휴강일 없음
  *  - 원장님 비밀번호로 누르면 시간 제한 없이 대신 처리 (기록 E열 '원장님 처리')
  *  - 연습은 수업 시간에 시작 불가, 연습 분에서 수업 시간 제외. 월말평가 준비는 기록만
  *  - 자정 넘긴 연습: 다음 날 새벽 6시 전 [연습 끝]까지 '시작한 날' 연습으로 인정 (원장님 2026-11-13)
  *  - [순위] 탭: 태블릿 화면 순위를 그대로 저장 / [리포트] 탭: 매주 일요일 20시 학부모 문자 문구 자동 생성
- *  - 매일 23시 원장님께 오늘 요약 메일 (단톡 인증 확인할 운동·연습일지 목록) / 시트 메뉴 '새 시즌 시작'으로 기록 보관 후 시즌 전환
+ *  - 매일 23시 원장님께 오늘 요약 메일 (단톡 인증 확인할 운동 목록) / 시트 메뉴 '새 시즌 시작'으로 기록 보관 후 시즌 전환
  * 설치: tools/season/README.md
  */
 const TAB = { stu: '학생', log: '기록', cfg: '설정', tt: '시간표', rank: '순위', rep: '리포트' };
@@ -19,8 +20,8 @@ const TIMETABLE = [["월", "16:00", "17:00", "유아 K-POP", "YUNI", "A"], ["월
 const ROSTER = [];
 // 처음 setup 때 [설정] 탭에 넣을 시즌 (나중엔 [설정] 탭에서 고침)
 const SEASON = { name: 'RAW SEASON 1', start: '2026-11-13', end: '2026-12-25' };
-const KINDS = ['수업 출석', '연습 시작', '연습 끝', '운동 완료', '연습일지'];
-const DAILY = ['운동 완료', '연습일지']; // 오늘/어제 골라서, 날짜마다 1회
+const KINDS = ['수업 출석', '연습 시작', '연습 끝', '운동 완료'];
+const DAILY = ['운동 완료']; // 오늘/어제 골라서, 날짜마다 1회
 const PRAC_TYPES = ['개인연습', '월말평가 준비'];
 const MASTER_KEY = '원장님 비밀번호'; // [설정] 항목. 화면(getData)으로는 절대 보내지 않음
 
@@ -99,7 +100,7 @@ function getData() {
   return JSON.stringify({ stu, log: read_(TAB.log), cfg, tt: read_(TAB.tt), now: fmt_(new Date()) });
 }
 
-// 태블릿에서 누르면 기록 한 줄. note = 수업 출석: 'HH:MM 수업명' / 연습 끝: '개인연습' | '월말평가 준비' / 운동 완료·연습일지: 'yyyy-MM-dd'
+// 태블릿에서 누르면 기록 한 줄. note = 수업 출석: 'HH:MM 수업명' / 연습 끝: '개인연습' | '월말평가 준비' / 운동 완료: 'yyyy-MM-dd'
 function checkIn(name, pin, kind, note) {
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
@@ -176,6 +177,51 @@ function checkIn(name, pin, kind, note) {
   } finally { lock.releaseLock(); }
 }
 
+// ── 원장님 몰아 출석 (원장님 2026-12-01: 학생이 출석을 안 눌렀을 때 편하게) ──
+// 태블릿 RAW 로고 길게 누르기 / 폰에서 웹앱 주소 끝 ?admin=1 → 원장님 비밀번호 → 날짜·수업 → 학생 여러 명 체크 → 저장
+// 기록 시각 = 그날 그 수업 시작 시각, E열 '원장님 처리'. 원장님 비밀번호 5번 틀리면 5분 잠금
+function adminAuth_(pin) {
+  const g = cfg_(), master = String(g(MASTER_KEY) || '').trim(), cache = CacheService.getScriptCache(), fails = +(cache.get('adminfail') || 0);
+  if (fails >= 5) return { ok: false, msg: '비밀번호를 5번 틀려서 5분 동안 잠겼어요' };
+  if (master.length < 4 || String(pin).trim() !== master) { cache.put('adminfail', String(fails + 1), 300); return { ok: false, msg: '원장님 비밀번호가 달라요' }; }
+  cache.remove('adminfail'); return { ok: true, g };
+}
+function adminDay_(g, dateS) {
+  const today = fmt_(new Date(), 'yyyy-MM-dd'), S = String(g('시즌 시작')).slice(0, 10), E = String(g('시즌 끝')).slice(0, 10);
+  const holi = String(g('휴강일') || '').match(/\d{4}-\d{2}-\d{2}/g) || [];
+  const skipS = g('출석 제외 수업') === '' ? 'K-POP' : g('출석 제외 수업');
+  const days = []; for (let i = 0; i < 14; i++) { const d = addDays_(today, -i); if ((!S || d >= S) && (!E || d <= E)) days.push(d); }
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(String(dateS)) && days.indexOf(dateS) >= 0 ? dateS : days[0] || today;
+  const classes = holi.indexOf(d) >= 0 ? [] : classesOn_(read_(TAB.tt), d, skipS).sort((a, b) => a.s - b.s).map(c => ({ label: c.label, range: c.range, teacher: c.teacher }));
+  const stu = read_(TAB.stu).slice(1).filter(r => String(r[0]).trim() && String(r[3] || '').indexOf('휴원') < 0).map(r => String(r[0]).trim());
+  const done = {}, count = {};
+  read_(TAB.log).slice(1).filter(r => String(r[0]).slice(0, 10) === d && String(r[2]).trim() === '수업 출석').forEach(r => {
+    const n = String(r[1]).trim(), lb = base_(r[3]); count[n] = (count[n] || 0) + 1; (done[lb] = done[lb] || []).push(n); });
+  return { ok: true, date: d, today, days, holiday: holi.indexOf(d) >= 0, classes, stu, done, count };
+}
+function adminDay(pin, dateS) {
+  const a = adminAuth_(pin); if (!a.ok) return a;
+  return adminDay_(a.g, dateS);
+}
+function adminCheckIn(pin, dateS, label, names) {
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const a = adminAuth_(pin); if (!a.ok) return a;
+    const day = adminDay_(a.g, dateS);
+    if (day.date !== dateS) return { ok: false, msg: '고를 수 없는 날짜예요 (시즌 안, 최근 14일)' };
+    const c = day.classes.find(x => x.label === label); if (!c) return { ok: false, msg: '그날 시간표에 없는 수업이에요' };
+    const t = `${dateS} ${label.slice(0, 5)}:00`, rows = [], skipped = [];
+    (names || []).map(n => String(n).trim()).filter((n, i, arr) => n && arr.indexOf(n) === i).forEach(n => {
+      if (day.stu.indexOf(n) < 0) return skipped.push(n + ' (명단에 없음)');
+      if ((day.done[label] || []).indexOf(n) >= 0) return skipped.push(n + ' (이미 출석)');
+      if ((day.count[n] || 0) >= 3) return skipped.push(n + ' (하루 3번 다 참)');
+      day.count[n] = (day.count[n] || 0) + 1; rows.push([t, n, '수업 출석', label, '원장님 처리']);
+    });
+    if (rows.length) { const sh = SpreadsheetApp.getActive().getSheetByName(TAB.log); sh.getRange(sh.getLastRow() + 1, 1, rows.length, 5).setValues(rows); }
+    return { ok: true, added: rows.map(r => r[1]), skipped, day: adminDay_(a.g, dateS) };
+  } finally { lock.releaseLock(); }
+}
+
 // 태블릿 화면이 계산한 순위를 [순위] 탭에 저장 (바뀌었을 때만). 원장님이 시트에서 바로 보고, 주간 리포트에도 씀
 function saveBoard(json) {
   const rows = JSON.parse(json), key = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, json, Utilities.Charset.UTF_8));
@@ -184,7 +230,7 @@ function saveBoard(json) {
   const ss = SpreadsheetApp.getActive(); let sh = ss.getSheetByName(TAB.rank);
   if (!sh) sh = ss.insertSheet(TAB.rank);
   sh.clearContents();
-  const head = ['순위', '이름', '점수', '🔥 연속(주)', '상태', '금요일 도장', '장르 수업', '개인연습(일)', '운동(일)', '연습일지(일)'];
+  const head = ['순위', '이름', '점수', '🔥 연속(주)', '상태', '금요일 도장', '장르 수업', '개인연습(일)', '운동(일)'];
   sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
   if (rows.length) sh.getRange(2, 1, rows.length, head.length).setValues(rows.map(r => head.map((h, i) => r[i] == null ? '' : r[i])));
   sh.getRange(rows.length + 3, 1).setValue('업데이트 ' + fmt_(new Date()) + ' (태블릿 화면 기준)');
@@ -214,21 +260,20 @@ function weeklyReport() {
     const days = [...new Set(mine.map(x => x.d))];
     const prac = days.filter(d => pracDay_(mineAll, d, TT, skipS) >= need).length;
     const ex = new Set(mine.filter(x => x.k === '운동 완료').map(x => x.note.slice(0, 10))).size;
-    const jr = new Set(mine.filter(x => x.k === '연습일지').map(x => x.note.slice(0, 10))).size;
     const rk = rank[n] || [];
     const msg = `[로우댄스 수원점 · 전문반 주간 리포트]\n${n} 학생 (${md(first)}~${md(last)})\n\n` +
       `✅ 금요일 전문반 : ${friS}\n🔥 금요일 연속 출석 : ${rk[3] !== undefined && rk[3] !== '' ? rk[3] + '주' : '-'}\n` +
-      `📚 장르 수업 ${genre}회 · 개인연습 ${prac}일 · 운동 ${ex}일 · 연습일지 ${jr}일\n` +
+      `📚 장르 수업 ${genre}회 · 개인연습 ${prac}일 · 운동 ${ex}일\n` +
       `🏆 시즌 순위 ${rk[0] ? rk[0] + '위' : '-'} / ${total}명 (${rk[2] !== undefined && rk[2] !== '' ? rk[2] + 'P' : '-'})\n\n문의 031-225-6600`;
-    out.push([n, friS, genre, prac, ex, jr, cls.length + prac + ex + jr, rk[0] || '', rk[2] || '', msg]);
+    out.push([n, friS, genre, prac, ex, cls.length + prac + ex, rk[0] || '', rk[2] || '', msg]);
   });
   const ss = SpreadsheetApp.getActive(); let sh = ss.getSheetByName(TAB.rep); if (!sh) sh = ss.insertSheet(TAB.rep);
   sh.clearContents();
-  sh.getRange(1, 1).setValue(`주간 리포트 ${md(first)}~${md(last)} · 만든 시각 ${fmt_(now)} · 이번 주 체크 합계 = 수업 출석 + 개인연습일 + 운동일 + 연습일지일`).setFontWeight('bold');
-  const head = ['이름', '금요일 전문반', '장르 수업', '개인연습(일)', '운동(일)', '연습일지(일)', '이번 주 체크 합계', '시즌 순위', '점수', '학부모 문자 (복사해서 보내기)'];
+  sh.getRange(1, 1).setValue(`주간 리포트 ${md(first)}~${md(last)} · 만든 시각 ${fmt_(now)} · 이번 주 체크 합계 = 수업 출석 + 개인연습일 + 운동일`).setFontWeight('bold');
+  const head = ['이름', '금요일 전문반', '장르 수업', '개인연습(일)', '운동(일)', '이번 주 체크 합계', '시즌 순위', '점수', '학부모 문자 (복사해서 보내기)'];
   sh.getRange(3, 1, 1, head.length).setValues([head]).setFontWeight('bold');
-  if (out.length) sh.getRange(4, 1, out.length, head.length).setValues(out.sort((a, b) => b[6] - a[6]));
-  sh.setColumnWidth(10, 420); sh.getRange(4, 10, Math.max(1, out.length), 1).setWrap(true);
+  if (out.length) sh.getRange(4, 1, out.length, head.length).setValues(out.sort((a, b) => b[5] - a[5]));
+  sh.setColumnWidth(9, 420); sh.getRange(4, 9, Math.max(1, out.length), 1).setWrap(true);
   return out.length;
 }
 
@@ -245,7 +290,7 @@ function dailySummary() {
   const line = x => `- ${x.t.slice(11, 16)} ${x.n} · ${x.k}${x.note ? ' · ' + (DAILY.indexOf(x.k) >= 0 ? (x.note === today ? '오늘' : md(x.note)) : x.note) : ''}`;
   const body = [`RAW SEASON 오늘 요약 (${md(today)})`, '',
     `오늘 체크한 학생 ${names.length}명 · 기록 ${log.length}줄`, '',
-    `■ 단톡방 인증 확인할 것 (운동·연습일지) ${verify.length}건`, ...(verify.length ? verify.map(line) : ['- 없음']),
+    `■ 단톡방 인증 확인할 것 (운동) ${verify.length}건`, ...(verify.length ? verify.map(line) : ['- 없음']),
     '  → 인증이 없으면 시트 [기록] 탭에서 그 줄을 삭제하면 점수가 빠져요', '',
     `■ 지각 출석 ${late.length}건`, ...(late.length ? late.map(line) : ['- 없음']), '',
     `■ 원장님 처리 ${byMaster.length}건`, ...(byMaster.length ? byMaster.map(line) : ['- 없음']), '',
@@ -295,7 +340,6 @@ function setup() {
     ['수업 점수 (수업마다, 하루 3회까지)', 10],
     ['전문반 고정수업 점수', 20],
     ['운동 루틴 점수 (하루 1회)', 10],
-    ['연습일지 점수 (하루 1회)', 10],
     ['개인연습 점수 (하루 1회)', 10],
     ['연습 인정 최소 분 (하루 합계)', 30],
     ['보호권 (시즌당)', 1],

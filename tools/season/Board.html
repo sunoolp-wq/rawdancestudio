@@ -201,6 +201,34 @@ body{color:#e8ffe9}
 #nr .s{font-family:"Press Start 2P";font-size:16px;color:var(--ab)}
 .a-mid.a-gold{font-family:"Press Start 2P","Do Hyeon",monospace!important;font-style:normal!important;font-size:34px!important;color:var(--ay)!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* ══ 원장님 몰아 출석 (원장님 2026-12-01): 태블릿 RAW 로고 길게 누르기 / 폰 ?admin=1. 화면 비율과 상관없이 꽉 차게 (#stage 밖) ══ */
+#adm{position:fixed;inset:0;z-index:50;background:#050608;color:#e8ffe9;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:"Do Hyeon","Noto Sans KR",sans-serif}
+#adm.on{display:block}
+#adm .w{max-width:820px;margin:0 auto;padding:18px 16px 120px}
+#adm .top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid #ffd400;padding-bottom:12px}
+#adm h1{font-size:26px;color:#ffd400;font-weight:400}
+#adm h1 small{display:block;font-size:13px;color:#39ff88;margin-top:2px}
+#adm h3{font-size:16px;color:#8ab4ff;font-weight:400;margin:20px 0 8px}
+#adm .chips{display:flex;flex-wrap:wrap;gap:8px}
+#adm button{font-family:inherit;font-size:18px;color:#e8ffe9;background:rgba(57,255,136,.04);border:2px solid #1d4d33;border-radius:0;padding:10px 14px;cursor:pointer;touch-action:manipulation}
+#adm button small{display:block;font-size:12px;color:#8f8a9c;margin-top:2px}
+#adm button.sel{border-color:#ffd400;background:rgba(255,212,0,.14);color:#ffd400}
+#adm .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+#adm .grid button{min-height:58px;font-size:20px}
+#adm .grid button.on{border-color:#39ff88;background:rgba(57,255,136,.2);color:#fff}
+#adm .grid button.on::before{content:"✓ ";color:#39ff88}
+#adm .grid button.dn{opacity:.4;cursor:default}
+#adm .x{background:transparent;border-color:#6f6a7c;font-size:16px;padding:8px 14px}
+#adm .save{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#050608;border-top:2px solid #1d4d33}
+#adm .save div{max-width:820px;margin:0 auto;display:flex;gap:10px;align-items:center}
+#adm .save .go{flex:1;font-size:22px;padding:14px;background:#ffd400;color:#050608;border-color:#ffd400}
+#adm .save .go:disabled{background:#2a2a2a;color:#777;border-color:#2a2a2a}
+#adm .msg{margin-top:14px;font-size:17px;line-height:1.5;color:#e8ffe9}
+#adm .msg.bad{color:#ff6a3d}
+#adm .pinw{max-width:360px;margin:60px auto 0;text-align:center}
+#adm input{width:100%;font-family:inherit;font-size:30px;letter-spacing:.3em;text-align:center;padding:12px;background:#0c0f0d;color:#ffd400;border:2px solid #39ff88;border-radius:0;outline:none;margin:18px 0 12px}
+#adm .empty{color:#8f8a9c;font-size:16px;padding:10px 0}
 </style></head><body>
 <div id="stage">
   <div class="g" id="g1"></div><div class="g" id="g2"></div>
@@ -215,22 +243,23 @@ body{color:#e8ffe9}
     <div class="card"><div class="cap"><span><i></i>👑 1P · 지금 1등</span></div><div id="port"></div><div id="portn"></div></div>
     <div class="card rl" id="rules"></div>
   </div>
-  <div id="hint">▶ INSERT COIN · 내 이름을 눌러서 출석·연습·운동·일지 체크 <small>TAP YOUR NAME</small></div>
+  <div id="hint">▶ INSERT COIN · 내 이름을 눌러서 출석·연습·운동 체크 <small>TAP YOUR NAME</small></div>
   <div id="net" style="display:none;position:absolute;right:40px;top:8px;z-index:7;font-family:'Noto Sans KR';font-size:12px;font-weight:700;color:#ff7a7a;background:rgba(255,90,90,.12);border:1px solid rgba(255,90,90,.4);border-radius:6px;padding:3px 10px">⚠ 연결 끊김 · 자동으로 다시 연결해요</div>
   <div id="att"><div class="bg1"></div><div class="bg2"></div><div id="sc"></div><div class="tap">화면을 누르면 순위표로 돌아가요 · TAP TO START</div><div class="bar" id="abar"></div></div>
   <div id="ov"><div class="box" id="box"></div></div>
   <div id="nr"><div class="t">NEW RECORD!</div><div class="n" id="nrn"></div><div class="s">1P · HIGH SCORE</div></div>
 </div>
+<div id="adm"><div class="w" id="admw"></div></div>
 <script>
-const KINDS = [['수업 출석', 'CLASS · 수업 시간에만', 'main'], ['연습 시작', 'PRACTICE IN', ''], ['연습 끝', 'PRACTICE OUT', ''], ['운동 완료', '학원·집 · 단톡 인증', ''], ['연습일지', '수업정리 · 단톡 인증', '']];
-const DAILY = ['운동 완료', '연습일지'];
+const KINDS = [['수업 출석', 'CLASS · 수업 시간에만', 'main'], ['연습 시작', 'PRACTICE IN', ''], ['연습 끝', 'PRACTICE OUT', ''], ['운동 완료', '학원·집 · 단톡 인증', 'main']];
+const DAILY = ['운동 완료']; // 연습일지는 원장님 2026-12-01 지시로 뺌
 let DATA = null, C = null;
 
 function fit() { const s = Math.min(innerWidth / 1280, innerHeight / 800), st = document.getElementById('stage');
   st.style.transform = `scale(${s})`; st.style.left = (innerWidth - 1280 * s) / 2 + 'px'; st.style.top = (innerHeight - 800 * s) / 2 + 'px'; }
 addEventListener('resize', fit); fit();
 // 전체 화면 (주소창 숨기기 시도, 2026-11-11): 화면을 누를 때마다 전체 화면이 아니면 다시 켬. 브라우저가 막으면 아무 일도 안 함
-const fsOn = () => { try { const d = document, el = d.documentElement; if ((d.fullscreenEnabled || d.webkitFullscreenEnabled) && !(d.fullscreenElement || d.webkitFullscreenElement)) {
+const fsOn = () => { if (typeof ADM !== 'undefined' && ADM.phone) return; try { const d = document, el = d.documentElement; if ((d.fullscreenEnabled || d.webkitFullscreenEnabled) && !(d.fullscreenElement || d.webkitFullscreenElement)) {
   const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } } catch (e) {} };
 addEventListener('pointerup', fsOn);
 // 화면 꺼짐 방지
@@ -246,7 +275,7 @@ function compute(raw) {
   const cfg = {}; raw.cfg.slice(1).forEach(r => { if (r[0] !== '') cfg[String(r[0]).trim()] = r[1]; });
   const g = (k, d) => { const e = Object.entries(cfg).find(([n]) => n.startsWith(k)); return e && e[1] !== '' ? e[1] : d; };
   const S = String(g('시즌 시작', '')).slice(0, 10), E = String(g('시즌 끝', '')).slice(0, 10);
-  const PC = +g('수업 점수', 10), PF = +g('전문반 고정수업 점수', 20), PE = +g('운동 루틴 점수', 10), PJ = +g('연습일지 점수', 10), PP = +g('개인연습 점수', 10), MIN = +g('연습 인정 최소 분', 30);
+  const PC = +g('수업 점수', 10), PF = +g('전문반 고정수업 점수', 20), PE = +g('운동 루틴 점수', 10), PP = +g('개인연습 점수', 10), MIN = +g('연습 인정 최소 분', 30);
   const LP = +g('지각 출석 점수', 50), SH = +g('보호권', 1), FW = +g('고정수업 요일', 5), FT = String(g('고정수업 시간', '18:30'));
   const now = raw.now, today = now.slice(0, 10);
   const fris = []; for (let d = D(S); ymd(d) <= E; d.setDate(d.getDate() + 1)) if (d.getDay() === FW && !isHoli(ymd(d))) fris.push(ymd(d));
@@ -274,8 +303,7 @@ function compute(raw) {
     cdays.forEach((d, i) => { if (byDay[d]) { const cont = i > 0 && byDay[cdays[i - 1]]; dstreak = cont ? dstreak + 1 : 1; if (cont && BD) { dayBonus += BD; items.push({ d, t: '', what: `일 연속 출석 ${dstreak}일째`, tag: '연속', pts: BD }); } }
       else if (d < today) dstreak = 0; });
     const ex = new Set(mine.filter(x => x.k === '운동 완료').map(x => x.note.slice(0, 10) || x.d));
-    const jr = new Set(mine.filter(x => x.k === '연습일지').map(x => x.note.slice(0, 10) || x.d));
-    ex.forEach(d => items.push({ d, t: '', what: '운동 루틴', tag: '운동', pts: PE })); jr.forEach(d => items.push({ d, t: '', what: '연습일지 (수업정리)', tag: '일지', pts: PJ }));
+    ex.forEach(d => items.push({ d, t: '', what: '운동 루틴', tag: '운동', pts: PE }));
     // 개인연습: 하루 합계(수업 시간 제외)가 MIN분 이상이면 그날 1회 인정 (원장님 2026-11-10)
     const prac = new Set(), pday = {}; let open = null;
     // 자정 넘긴 연습: 다음 날 새벽 6시 전 [연습 끝]까지 시작한 날(open.d) 연습으로 (원장님 2026-11-13)
@@ -289,15 +317,15 @@ function compute(raw) {
     let streak = 0; for (let i = decided.length - 1; i >= 0 && decided[i] !== 'miss'; i--) streak++;
     const lastD = decided[decided.length - 1];
     const status = !decided.length ? 'wait' : lastD === 'miss' ? 'off' : lastD === 'sh' ? 'sh' : 'on';
-    return { name, fr, streak, status, perfect: !decided.includes('miss'), practicing, shUsed: fr.includes('sh'), prac: prac.size, genre, ex: ex.size, jr: jr.size, pro: proDays.size, items: items.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t)),
-      dstreak, pts: clsPts + dayBonus + prac.size * PP + ex.size * PE + jr.size * PJ };
+    return { name, fr, streak, status, perfect: !decided.includes('miss'), practicing, shUsed: fr.includes('sh'), prac: prac.size, genre, ex: ex.size, pro: proDays.size, items: items.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t)),
+      dstreak, pts: clsPts + dayBonus + prac.size * PP + ex.size * PE };
   }).sort((a, b) => b.pts - a.pts || b.streak - a.streak || b.prac - a.prac || a.name.localeCompare(b.name, 'ko'));
   // 동점 → 금요일 연속 기록 → 개인연습 횟수 (원장님 2026-11-10). 셋 다 같을 때만 같은 순위
   const same = (a, b) => a.pts === b.pts && a.streak === b.streak && a.prac === b.prac;
   let rk = 0; list.forEach((s, i) => { rk = i && same(list[i - 1], s) ? rk : i + 1; s.rank = rk; });
   const nextF = fris.find(f => f >= today);
   const feed = log.filter(x => x.d === today && x.k !== '연습 시작').slice(-6).reverse();
-  return { list, cfg, S, E, today, now, fris, nextF, feed, FT, PC, PF, PE, PJ, PP, MIN, SH, name: String(g('시즌 이름', 'RAW SEASON')).trim() };
+  return { list, cfg, S, E, today, now, fris, nextF, feed, FT, PC, PF, PE, PP, MIN, SH, name: String(g('시즌 이름', 'RAW SEASON')).trim() };
 }
 
 let PREV = null, LEADER = null;
@@ -327,7 +355,7 @@ function render(anim) {
   PREV = Object.fromEntries(L.map(s => [s.name, s.pts]));
   // [순위] 탭에 저장 (시트가 바뀐 경우만 실제로 씀)
   if (API && API.save) { const ST = { on: '이어가는 중', off: '끊김', sh: '보호권', wait: '첫 금요일 전' }, FS = { ok: '✓', sh: '🛡', miss: '✕', up: '○', today: '·' };
-    API.save(JSON.stringify(L.map(s => [s.rank, s.name, s.pts, s.streak, ST[s.status], s.fr.map(f => FS[f]).join(' '), s.genre, s.prac, s.ex, s.jr]))); }
+    API.save(JSON.stringify(L.map(s => [s.rank, s.name, s.pts, s.streak, ST[s.status], s.fr.map(f => FS[f]).join(' '), s.genre, s.prac, s.ex]))); }
   const nw = L.filter(s => s.practicing).sort((a, b) => a.practicing < b.practicing ? -1 : 1);
   document.getElementById('now').innerHTML = nw.length ? nw.map(s => `<div class="now"><div><i></i>${esc(s.name)}</div><span>${s.practicing}~</span></div>`).join('') : '<div class="empty">지금 연습실에 체크인한 사람이 없어요</div>';
   const w = L.filter(s => s.rank === 1), nx = L.find(s => s.rank > 1);
@@ -337,7 +365,7 @@ function render(anim) {
   if (ldr) LEADER = ldr;
   document.getElementById('port').innerHTML = w.length ? `<b style="font-family:'Noto Sans KR';font-style:normal;font-size:${w.length > 1 ? 30 : 44}px">${w.map(s => esc(s.name)).join(' · ')}</b>` : '';
   document.getElementById('portn').innerHTML = (w.length ? `${w[0].pts}P` : '') + (w.length > 1 ? ' · 지금 완전 동점이에요!' : nx ? ' · ' + lead(w[0], nx) : '') + `<br>${md(C.E)} 시즌 마감`;
-  document.getElementById('rules').innerHTML = `<b>전문반 ${C.PF}P · 수업 ${C.PC}P · 개인연습 ${C.MIN}분+ ${C.PP}P<br>운동 ${C.PE}P · 연습일지 ${C.PJ}P · 수업 일 연속 +1</b><br>월말평가 준비는 기록만 · 연습은 수업 시간 제외<br>수업 출석은 장르·고정수업 시간에만<br>금요일 빠지면 🔥 0부터 · 🛡 보호권 시즌 ${C.SH}장<br>(보호권은 수업 전 보호자 연락 시에만)
+  document.getElementById('rules').innerHTML = `<b>전문반 ${C.PF}P · 수업 ${C.PC}P · 개인연습 ${C.MIN}분+ ${C.PP}P<br>운동 ${C.PE}P · 수업 일 연속 +1</b><br>월말평가 준비는 기록만 · 연습은 수업 시간 제외<br>수업 출석은 장르·고정수업 시간에만<br>금요일 빠지면 🔥 0부터 · 🛡 보호권 시즌 ${C.SH}장<br>(보호권은 수업 전 보호자 연락 시에만)
     <div class="lg"><span><b class="f-ok"></b>출석</span><span><b class="f-sh"></b>보호권</span><span><b class="f-miss"></b>결석</span><span><b class="f-up"></b>예정</span></div>`;
 }
 
@@ -359,7 +387,7 @@ function myRecord(n) {
   const week = st.items.filter(x => x.d >= wk && x.d <= C.today), wsum = week.reduce((a, x) => a + x.pts, 0);
   const DW = ['일', '월', '화', '수', '목', '금', '토'];
   box().innerHTML = `<h2>${esc(n)} <span style="font-family:Montserrat;font-style:italic;color:#f5be46">${st.pts}P</span></h2>
-    <p>시즌 ${st.rank}위 · 🔥 금요일 ${st.streak}주 연속 · 📅 ${st.dstreak}일 연속<br>전문반 ${st.pro}회 · 장르 ${st.genre}회 · 개인연습 ${st.prac}일 · 운동 ${st.ex}일 · 일지 ${st.jr}일</p>
+    <p>시즌 ${st.rank}위 · 🔥 금요일 ${st.streak}주 연속 · 📅 ${st.dstreak}일 연속<br>전문반 ${st.pro}회 · 장르 ${st.genre}회 · 개인연습 ${st.prac}일 · 운동 ${st.ex}일</p>
     <div class="mine"><div class="mh">이번 주 (${md(wk)}~) <b>+${wsum}P</b></div>${week.length ? week.map(x => `<div class="mr"><span>${md(x.d)}(${DW[D(x.d).getDay()]}) ${x.t}</span><em>${esc(x.tag)}</em><b>${esc(x.what)}</b><i>${x.pts ? '+' + x.pts + 'P' : '0P'}</i></div>`).join('') : '<div class="mr" style="justify-content:center;color:#8f8a9c">이번 주 기록이 아직 없어요</div>'}</div>
     <button class="x" id="bk">← 돌아가기</button><button class="x" id="cx" style="margin-left:8px">닫기</button>`;
   document.getElementById('bk').onclick = () => openUser(n); document.getElementById('cx').onclick = close;
@@ -398,7 +426,7 @@ function classesNow() {
   return { bf, af, all: list, open, late: open.length ? [] : list.filter(c => mins > c.start + af && mins < (ends[c.label] || c.start + af)),
     next: next ? Object.assign(next, { from: hhmm(next.start - bf) }) : null };
 }
-// 수업 출석 → 수업 고르기, 연습 끝 → 종류, 운동·일지 → 오늘/어제
+// 수업 출석 → 수업 고르기, 연습 끝 → 종류, 운동 → 오늘/어제
 let note = '';
 function pick(k) {
   note = ''; idle();
@@ -499,7 +527,7 @@ function scenes() {
     <div class="a-big slam" style="margin-top:10px;animation-delay:.35s;font-family:'Noto Sans KR';font-style:normal">${w.map(s => esc(s.name)).join(' · ')}</div>
     <div class="a-mid rise a-gold" style="margin-top:22px;animation-delay:.6s;font-family:Montserrat;font-style:italic"><span class="cu" data-to="${w[0].pts}">0</span>P</div>
     <div class="a-sub rise" style="animation-delay:.85s">${w.length > 1 ? '완전 동점! 한 번만 더 오면 단독 1등' : (L.find(s => s.rank > 1) ? lead(w[0], L.find(s => s.rank > 1)) + ' · 아직 뒤집을 수 있어요' : '')} · ${md(C.E)} 마감</div>`); }
-  out.push(`<div class="a-k swipe">RAW SEASON</div><div class="tapbig slam" style="margin-top:20px">TAP YOUR<br>NAME 👆</div><div class="a-sub rise" style="animation-delay:.4s">INSERT COIN · 내 이름을 눌러서 출석 · 연습 · 운동 · 연습일지 체크</div>`);
+  out.push(`<div class="a-k swipe">RAW SEASON</div><div class="tapbig slam" style="margin-top:20px">TAP YOUR<br>NAME 👆</div><div class="a-sub rise" style="animation-delay:.4s">INSERT COIN · 내 이름을 눌러서 출석 · 연습 · 운동 체크</div>`);
   return out;
 }
 function playAttract(i) {
@@ -510,7 +538,7 @@ function playAttract(i) {
   const bar = document.getElementById('abar'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = `bar ${SCENE_MS}ms linear forwards`;
   aTimer = setTimeout(() => playAttract(i + 1), SCENE_MS);
 }
-function startAttract() { if (attOn || !C || ov().classList.contains('on')) return; attOn = true; const rw = document.getElementById('rows'); if (rw) rw.scrollTop = 0; att().classList.add('on'); playAttract(0); }
+function startAttract() { if (attOn || !C || ov().classList.contains('on') || admOnNow()) return; attOn = true; const rw = document.getElementById('rows'); if (rw) rw.scrollTop = 0; att().classList.add('on'); playAttract(0); }
 function stopAttract(cycleDone) {
   clearTimeout(aTimer); if (!attOn) return; attOn = false; att().classList.remove('on'); render(true);
   if (cycleDone) lastTouch = mono() - IDLE_MS + 25000; // 순위표 25초 보여 주고 다시 대기화면
@@ -518,11 +546,93 @@ function stopAttract(cycleDone) {
 addEventListener('pointerdown', () => { lastTouch = mono(); if (attOn) stopAttract(false); }, true);
 setInterval(() => { if (!attOn && mono() - lastTouch > IDLE_MS) startAttract(); }, 1000);
 
+// ── 원장님 몰아 출석 (원장님 2026-12-01: "애들이 출석 안 했을 때 내가 좀 더 편하게") ──
+// 태블릿: 왼쪽 위 RAW 로고를 1.2초 누르기 → 원장님 비밀번호 / 폰: 웹앱 주소 끝에 ?admin=1 (원장님 구글 계정으로만 열림, 폰에는 비밀번호 기억)
+// 날짜(최근 14일·시즌 안) → 수업 → 온 학생 여러 명 체크 → 저장. 기록 시각 = 그 수업 시작 시각, E열 '원장님 처리'
+const ADM = { pin: '', day: null, label: '', pick: new Set(), phone: false, t: null, busy: false, msg: '', bad: false };
+const admEl = () => document.getElementById('adm'), admW = () => document.getElementById('admw');
+const DOWK = ['일', '월', '화', '수', '목', '금', '토'];
+const admOnNow = () => admEl().classList.contains('on');
+function admIdle() { clearTimeout(ADM.t); if (!ADM.phone) ADM.t = setTimeout(admClose, 90000); } // 태블릿은 90초 안 만지면 닫힘 (학생이 못 쓰게)
+function admOpen(phone) {
+  ADM.phone = !!phone; ADM.pick = new Set(); ADM.day = null; ADM.msg = ''; close(); if (attOn) stopAttract(false); admEl().classList.add('on'); admIdle();
+  let saved = ''; if (phone) { try { saved = localStorage.getItem('rawAdminPin') || ''; } catch (e) {} }
+  if (saved) { ADM.pin = saved; admLoad(''); } else admPin('');
+}
+function admClose() { clearTimeout(ADM.t); ADM.pin = ''; ADM.day = null; admEl().classList.remove('on'); lastTouch = mono(); load(); }
+function admPin(msg) {
+  admW().innerHTML = `<div class="top"><h1>원장님 출석 처리<small>ADMIN · 출석 몰아 체크</small></h1><button class="x" id="ax">닫기</button></div>
+    <div class="pinw"><h3>원장님 비밀번호</h3><input id="apin" type="password" inputmode="numeric" autocomplete="off"><button class="go" id="aok" style="width:100%;font-size:22px;background:#ffd400;color:#050608;border-color:#ffd400">확인</button>
+    ${msg ? `<div class="msg bad">${esc(msg)}</div>` : ''}</div>`;
+  const inp = document.getElementById('apin'); setTimeout(() => inp.focus(), 50);
+  const go = () => { const v = inp.value.trim(); if (!v) return; ADM.pin = v; admLoad(''); };
+  document.getElementById('aok').onclick = go; inp.onkeydown = e => { admIdle(); if (e.key === 'Enter') go(); };
+  document.getElementById('ax').onclick = admClose;
+}
+function admLoad(date) {
+  if (!API || !API.adminDay) return admPin('이 화면은 실제 시트에서만 돼요');
+  admW().innerHTML = '<div class="pinw"><h3>불러오는 중…</h3></div>';
+  API.adminDay(ADM.pin, date, r => {
+    if (!r || !r.ok) { if (ADM.phone) { try { localStorage.removeItem('rawAdminPin'); } catch (e) {} } ADM.pin = ''; return admPin((r && r.msg) || '연결 오류, 다시 해 주세요'); }
+    if (ADM.phone) { try { localStorage.setItem('rawAdminPin', ADM.pin); } catch (e) {} }
+    admSet(r, true);
+  });
+}
+// 날짜를 바꾸면 수업 기본값 = (오늘이면) 이미 시작한 가장 최근 수업, 아니면 첫 수업
+function admSet(r, fresh) {
+  const keep = !fresh && ADM.day && ADM.day.date === r.date && r.classes.some(c => c.label === ADM.label);
+  ADM.day = r;
+  if (!keep) { const now = new Date(), m = now.getHours() * 60 + now.getMinutes(), st = c => hm(c.label);
+    const started = r.date === r.today ? r.classes.filter(c => st(c) <= m) : [];
+    ADM.label = (started.length ? started[started.length - 1] : r.classes[0] || {}).label || ''; ADM.pick = new Set(); }
+  admRender();
+}
+function admRender() {
+  admIdle(); const r = ADM.day, done = new Set(r.done[ADM.label] || []);
+  const dayBtn = d => `<button data-d="${d}" class="${d === r.date ? 'sel' : ''}">${d === r.today ? '오늘' : d === r.days[1] && r.days[0] === r.today ? '어제' : md(d)}<small>${md(d)}(${DOWK[D(d).getDay()]})</small></button>`;
+  const clsBtn = c => { const n = (r.done[c.label] || []).length; return `<button data-c="${esc(c.label)}" class="${c.label === ADM.label ? 'sel' : ''}">${esc(c.label.slice(6))}<small>${esc(c.range.slice(0, 11))}${c.teacher ? ' · ' + esc(c.teacher) : ''}${n ? ' · 출석 ' + n + '명' : ''}</small></button>`; };
+  const stuBtn = n => { const dn = done.has(n), full = !dn && (r.count[n] || 0) >= 3;
+    return `<button data-n="${esc(n)}" class="${dn || full ? 'dn' : ADM.pick.has(n) ? 'on' : ''}"${dn || full ? ' disabled' : ''}>${esc(n)}${dn ? '<small>✓ 출석함</small>' : full ? '<small>오늘 3번 다 참</small>' : ''}</button>`; };
+  const left = r.stu.filter(n => !done.has(n) && (r.count[n] || 0) < 3);
+  admW().innerHTML = `<div class="top"><h1>원장님 출석 처리<small>ADMIN · 고른 학생은 '원장님 처리'로 기록돼요</small></h1><button class="x" id="ax">닫기</button></div>
+    <h3>날짜</h3><div class="chips">${r.days.slice(0, 8).map(dayBtn).join('')}</div>
+    <h3>수업</h3>${r.holiday ? '<div class="empty">휴강일이에요</div>' : r.classes.length ? `<div class="chips">${r.classes.map(clsBtn).join('')}</div>` : '<div class="empty">이날은 출석 수업이 없어요 (K-POP 제외)</div>'}
+    ${ADM.label ? `<h3>온 학생 누르기 <span style="color:#8f8a9c">· ${esc(ADM.label.slice(6))} ${md(r.date)}</span></h3><div class="grid">${r.stu.map(stuBtn).join('')}</div>
+    ${left.length ? `<div class="chips" style="margin-top:10px"><button class="x" id="aall">${ADM.pick.size === left.length ? '선택 모두 해제' : '안 한 학생 모두 선택'}</button></div>` : ''}` : ''}
+    ${ADM.msg ? `<div class="msg ${ADM.bad ? 'bad' : ''}">${ADM.msg}</div>` : ''}
+    <div class="save"><div><button class="go" id="ago"${ADM.pick.size && !ADM.busy ? '' : ' disabled'}>${ADM.busy ? '저장 중…' : ADM.pick.size ? ADM.pick.size + '명 출석 저장' : '학생을 골라 주세요'}</button></div></div>`;
+  document.getElementById('ax').onclick = admClose;
+  admW().querySelectorAll('[data-d]').forEach(b => b.onclick = () => { ADM.msg = ''; ADM.pick = new Set(); admLoad(b.dataset.d); });
+  admW().querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ADM.label = b.dataset.c; ADM.pick = new Set(); ADM.msg = ''; admRender(); });
+  admW().querySelectorAll('[data-n]:not([disabled])').forEach(b => b.onclick = () => { const n = b.dataset.n; ADM.pick.has(n) ? ADM.pick.delete(n) : ADM.pick.add(n); ADM.msg = ''; admRender(); });
+  const all = document.getElementById('aall'); if (all) all.onclick = () => { ADM.pick = ADM.pick.size === left.length ? new Set() : new Set(left); admRender(); };
+  document.getElementById('ago').onclick = admSave;
+}
+function admSave() {
+  if (!ADM.pick.size || ADM.busy) return; ADM.busy = true; admRender();
+  API.adminCheckIn(ADM.pin, ADM.day.date, ADM.label, [...ADM.pick], r => {
+    ADM.busy = false;
+    if (!r || !r.ok) { ADM.msg = esc((r && r.msg) || '연결 오류, 다시 눌러 주세요'); ADM.bad = true; beep(false); return admRender(); }
+    beep(true); ADM.bad = false;
+    ADM.msg = `✅ ${esc(ADM.label.slice(6))} ${md(ADM.day.date)} · ${r.added.length}명 출석 저장${r.added.length ? ' (' + r.added.map(esc).join(', ') + ')' : ''}` + (r.skipped.length ? `<br>건너뜀: ${r.skipped.map(esc).join(', ')}` : '');
+    ADM.pick = new Set(); admSet(r.day, false); load();
+  });
+}
+// 태블릿 입구: RAW 로고 1.2초 누르기
+(() => { const logo = document.querySelector('.hd img'); if (!logo) return; let t = null;
+  logo.style.touchAction = 'none'; logo.addEventListener('contextmenu', e => e.preventDefault());
+  logo.addEventListener('pointerdown', () => { clearTimeout(t); t = setTimeout(() => admOpen(false), 1200); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => logo.addEventListener(ev, () => clearTimeout(t))); })();
+// 폰 입구: 주소 끝 ?admin=1
+try { if (window.google && google.script && google.script.url) google.script.url.getLocation(l => { if (l && l.parameter && l.parameter.admin) admOpen(true); }); } catch (e) {}
+
 // ── 데이터 ──
 const API = window.google && google.script && google.script.run ? {
   get: cb => google.script.run.withSuccessHandler(s => { net(true); cb(JSON.parse(s)); }).withFailureHandler(() => net(false)).getData(),
   save: j => google.script.run.withFailureHandler(() => {}).saveBoard(j),
-  checkIn: (n, p, k, note, cb) => google.script.run.withSuccessHandler(cb).withFailureHandler(e => cb({ ok: false, msg: '연결 오류, 다시 눌러 주세요' })).checkIn(n, p, k, note)
+  checkIn: (n, p, k, note, cb) => google.script.run.withSuccessHandler(cb).withFailureHandler(e => cb({ ok: false, msg: '연결 오류, 다시 눌러 주세요' })).checkIn(n, p, k, note),
+  adminDay: (p, d, cb) => google.script.run.withSuccessHandler(cb).withFailureHandler(() => cb({ ok: false, msg: '연결 오류, 다시 해 주세요' })).adminDay(p, d),
+  adminCheckIn: (p, d, l, names, cb) => google.script.run.withSuccessHandler(cb).withFailureHandler(() => cb({ ok: false, msg: '연결 오류, 다시 눌러 주세요' })).adminCheckIn(p, d, l, names)
 } : window.MOCK;
 function net(ok) { const el = document.getElementById('net'); if (el) el.style.display = ok ? 'none' : 'block'; if (!ok) setTimeout(load, 15000); }
 let first = true, fetchedAt = Date.now(), lastLoad = 0;

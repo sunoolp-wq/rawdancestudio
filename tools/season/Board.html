@@ -22,7 +22,9 @@ body{color:#f4f2ee;font-family:Montserrat,"Noto Sans KR",sans-serif}
 #per{margin-top:7px;font-weight:600;font-size:13px;letter-spacing:.24em;color:#8f8a9c;margin-right:-.24em}
 .rule{position:absolute;left:40px;right:40px;top:104px;height:1px;background:#2f2c38}
 /* 순위 */
-#list{position:absolute;left:40px;top:120px;width:842px}
+#list{position:absolute;left:40px;top:120px;bottom:60px;width:842px;display:flex;flex-direction:column}
+#rows{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px;scrollbar-width:thin;scrollbar-color:#39ff88 transparent}
+#rows::-webkit-scrollbar{width:6px}#rows::-webkit-scrollbar-thumb{background:#39ff88}
 .cap{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13px;letter-spacing:.32em;color:#b9a6ff;margin-bottom:9px}
 .cap i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#b9a6ff;box-shadow:0 0 14px #b9a6ff;margin-right:10px;vertical-align:1px}
 .cap em{font-style:normal;letter-spacing:.06em;color:#6f6a7c;font-family:"Noto Sans KR";font-weight:500;font-size:13px}
@@ -508,7 +510,7 @@ function playAttract(i) {
   const bar = document.getElementById('abar'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = `bar ${SCENE_MS}ms linear forwards`;
   aTimer = setTimeout(() => playAttract(i + 1), SCENE_MS);
 }
-function startAttract() { if (attOn || !C || ov().classList.contains('on')) return; attOn = true; att().classList.add('on'); playAttract(0); }
+function startAttract() { if (attOn || !C || ov().classList.contains('on')) return; attOn = true; const rw = document.getElementById('rows'); if (rw) rw.scrollTop = 0; att().classList.add('on'); playAttract(0); }
 function stopAttract(cycleDone) {
   clearTimeout(aTimer); if (!attOn) return; attOn = false; att().classList.remove('on'); render(true);
   if (cycleDone) lastTouch = mono() - IDLE_MS + 25000; // 순위표 25초 보여 주고 다시 대기화면

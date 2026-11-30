@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>RAW SEASON</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Noto+Sans+KR:wght@400;500;700;900&family=Press+Start+2P&family=Do+Hyeon&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{width:100%;height:100%;background:#0e0d12;overflow:hidden}
@@ -134,6 +134,70 @@ body{color:#f4f2ee;font-family:Montserrat,"Noto Sans KR",sans-serif}
 @keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(860px) rotate(540deg)}}
 .tapbig{font-weight:900;font-style:italic;font-size:140px;line-height:.9;letter-spacing:-.03em;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.04);text-shadow:0 0 50px rgba(185,166,255,.6)}}
+
+/* ══ ARCADE 오락실 테마 (원장님 2026-11-30 "시즌 바뀌면 오락실로", 시안 B content/2026-11-12_season-design-concepts/concept-b.png)
+   점수 계산·체크 동작은 그대로, 색·글꼴·문구·소리만 바꿈. 영문·숫자 = Press Start 2P(픽셀), 한글 = Do Hyeon ══ */
+:root{--ag:#39ff88;--ay:#ffd400;--ab:#8ab4ff;--ao:#ff6a3d;--dk:#050608;--ln:#1d4d33}
+html,body,#stage,#att{background:var(--dk)!important}
+body{color:#e8ffe9}
+#g1,#g2,#att .bg1,#att .bg2{display:none}
+#stage::after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 2px,transparent 2px 4px)}
+.px,#sn,#nx,#per,.cap,.rk,.st,.pt,#hint small,.a-k,.a-big,.tapbig,.pod .r,.pod .v,.feed b,.pad button,.acts button small,#port span,#att .tap{font-family:"Press Start 2P","Do Hyeon",monospace!important;font-style:normal!important;font-weight:400!important}
+.nm,.pill,.now,.empty,#portn,.rl,.box h2,.box p,.acts button,.x,.mh,.mr,.a-mid,.a-sub,.pod .n,.feed div,.chips span,#hint,.cap em{font-family:"Do Hyeon","Noto Sans KR",sans-serif!important;font-weight:400!important}
+#sn{font-size:30px;color:var(--ay);text-shadow:0 0 12px rgba(255,212,0,.55);letter-spacing:0}
+#sn span{color:var(--ag);-webkit-text-stroke:0;text-shadow:0 0 12px rgba(57,255,136,.6)}
+#sn small{font-size:10px;color:var(--ab);letter-spacing:.1em;margin-left:10px}
+#nx{font-size:16px;color:var(--ag);text-shadow:0 0 10px rgba(57,255,136,.6)}
+#per{font-size:9px;color:var(--ab);letter-spacing:.06em;margin-top:10px}
+.rule{background:var(--ln)}
+.cap{font-size:11px;color:var(--ag);letter-spacing:.08em}.cap i{background:var(--ag);box-shadow:0 0 10px var(--ag);border-radius:0}.cap em{font-size:14px;color:#6fa98a;letter-spacing:0}
+.row{border-radius:0;background:rgba(57,255,136,.03);border:2px solid var(--ln)}
+.row.top{background:rgba(57,255,136,.07);border-color:var(--ag);box-shadow:0 0 12px rgba(57,255,136,.3)}
+.row:active{background:rgba(255,212,0,.14)}
+.row{grid-template-columns:64px 138px 118px 1fr 62px 84px}.rk{font-size:12px;color:var(--ab)}.row.top .rk{color:var(--ay);text-shadow:0 0 8px rgba(255,212,0,.6)}
+.nm{font-size:27px}
+.pill{border-radius:0;font-size:15px}
+.p-on{background:rgba(255,212,0,.12);color:var(--ay)}.p-off{background:rgba(255,255,255,.04);color:#6f8f7c}.p-sh{background:rgba(127,209,255,.12);color:#7fd1ff}.p-wait{background:rgba(138,180,255,.12);color:var(--ab)}
+.fr b{border-radius:0}.f-ok{background:var(--ag);color:var(--dk)}.f-miss{border-radius:0}.f-today{border-color:var(--ay)}.f-up{border-color:#24402f}
+.st{font-size:12px;color:var(--ao)}.st.off{color:#2d3a33}
+.pt{font-size:16px;color:var(--ag);text-shadow:0 0 8px rgba(57,255,136,.5)}.pt small{font-family:"Press Start 2P";font-size:8px;color:#6fa98a}
+.card{border-radius:0;background:transparent;border:2px solid var(--ln)}
+.now{font-size:20px}.now span{font-family:"Press Start 2P";font-size:11px;color:var(--ab)}.now i{border-radius:0;background:var(--ag)}
+#port b{font-family:"Do Hyeon"!important;font-weight:400!important;color:var(--ay)!important;text-shadow:0 0 12px rgba(255,212,0,.5)}
+#portn{font-size:15px;color:#8fbfa4}
+.rl{font-size:14px;color:#8fbfa4}.rl b{color:#e8ffe9;font-weight:400}
+#hint{background:var(--dk);color:var(--ay);border-top:3px solid var(--ay);font-size:22px;animation:bl 1.6s step-end infinite}
+#hint small{font-size:11px;color:var(--ag);opacity:1}
+.box{border-radius:0;background:#07090b;border:3px solid var(--ag);box-shadow:0 0 30px rgba(57,255,136,.35)}
+.box h2{font-size:38px;color:var(--ay)}
+.acts button{border-radius:0;border:2px solid var(--ln);background:rgba(57,255,136,.04);font-size:24px}
+.acts button.main{background:var(--ag);color:var(--dk)}
+.acts button small{font-size:8px;letter-spacing:0;margin-top:8px}
+.dots i{border-radius:0;border-color:#3d6b52}.dots i.f{background:var(--ay);border-color:var(--ay)}
+.pad button{border-radius:0;font-size:20px;border:2px solid var(--ln)}
+.x{border-radius:0}
+.mine{border-radius:0;border-color:var(--ln)}.mh b{font-family:"Press Start 2P";font-size:12px;color:var(--ay)}.mr em{border-radius:0}.mr i{font-family:"Press Start 2P";font-size:11px;color:var(--ag)}
+.plus{font-family:"Press Start 2P";font-style:normal;font-size:16px;color:var(--ay)}
+.row.hit{animation:hitA 2.2s steps(6) }@keyframes hitA{0%,40%{box-shadow:0 0 0 2px var(--ay),0 0 24px rgba(255,212,0,.6);background:rgba(255,212,0,.16)}100%{box-shadow:none}}
+.a-k{font-size:15px;color:var(--ag);letter-spacing:.06em}
+.a-big{font-size:78px;line-height:1.15;color:var(--ay);text-shadow:0 0 18px rgba(255,212,0,.5);letter-spacing:0}
+.a-big .o{color:var(--ag);-webkit-text-stroke:0}
+.a-big[style*="Noto Sans KR"]{font-family:"Do Hyeon"!important;font-size:120px}
+.a-mid{font-size:58px}.a-sub{font-size:26px;color:#8fbfa4}
+.tapbig{font-size:58px;line-height:1.4;color:var(--ay);animation:bl 1.2s step-end infinite}
+.pod>div{border-radius:0;background:transparent;border:2px solid var(--ln)}.pod>div.p1{border-color:var(--ay);background:rgba(255,212,0,.06)}
+.pod .r{font-size:30px;color:var(--ab);-webkit-text-stroke:0}.pod .p1 .r{color:var(--ay);-webkit-text-stroke:0}
+.pod .n{font-size:46px}.pod .v{font-size:20px;color:var(--ag);margin-top:10px}
+.feed b{font-size:12px;color:var(--ab)}.feed em{border-radius:0}
+.chips span{border-radius:0;font-size:30px;background:rgba(255,212,0,.12);color:var(--ay)}
+#att .bar{background:var(--ag)}#att .tap{font-size:11px;color:var(--ag)}
+/* NEW RECORD: 1등이 바뀌면 */
+#nr{position:absolute;inset:0;z-index:25;background:var(--dk);display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center}
+#nr.on{display:flex}
+#nr .t{font-family:"Press Start 2P";font-size:70px;color:var(--ay);text-shadow:0 0 24px rgba(255,212,0,.7);animation:bl .5s step-end infinite}
+#nr .n{font-family:"Do Hyeon";font-size:110px;color:var(--ag);text-shadow:0 0 20px rgba(57,255,136,.6)}
+#nr .s{font-family:"Press Start 2P";font-size:16px;color:var(--ab)}
+.a-mid.a-gold{font-family:"Press Start 2P","Do Hyeon",monospace!important;font-style:normal!important;font-size:34px!important;color:var(--ay)!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style></head><body>
 <div id="stage">
@@ -143,16 +207,17 @@ body{color:#f4f2ee;font-family:Montserrat,"Noto Sans KR",sans-serif}
     <div class="r"><div id="nx"></div><div id="per"></div></div>
   </div>
   <div class="rule"></div>
-  <div id="list"><div class="cap"><span><i></i>SEASON RANKING</span><em>금요일 고정수업 도장 · 🔥 연속 · 점수</em></div><div id="rows"></div></div>
+  <div id="list"><div class="cap"><span><i></i>HIGH SCORE</span><em>금요일 STAGE · 🔥 COMBO · 점수</em></div><div id="rows"></div></div>
   <div id="side">
     <div class="card"><div class="cap"><span><i></i>NOW 연습 중</span></div><div id="now"></div></div>
-    <div class="card"><div class="cap"><span><i></i>👑 지금 1등</span></div><div id="port"></div><div id="portn"></div></div>
+    <div class="card"><div class="cap"><span><i></i>👑 1P · 지금 1등</span></div><div id="port"></div><div id="portn"></div></div>
     <div class="card rl" id="rules"></div>
   </div>
-  <div id="hint">👆 내 이름을 눌러서 출석·연습·운동·일지 체크 <small>TAP YOUR NAME</small></div>
+  <div id="hint">▶ INSERT COIN · 내 이름을 눌러서 출석·연습·운동·일지 체크 <small>TAP YOUR NAME</small></div>
   <div id="net" style="display:none;position:absolute;right:40px;top:8px;z-index:7;font-family:'Noto Sans KR';font-size:12px;font-weight:700;color:#ff7a7a;background:rgba(255,90,90,.12);border:1px solid rgba(255,90,90,.4);border-radius:6px;padding:3px 10px">⚠ 연결 끊김 · 자동으로 다시 연결해요</div>
   <div id="att"><div class="bg1"></div><div class="bg2"></div><div id="sc"></div><div class="tap">화면을 누르면 순위표로 돌아가요 · TAP TO START</div><div class="bar" id="abar"></div></div>
   <div id="ov"><div class="box" id="box"></div></div>
+  <div id="nr"><div class="t">NEW RECORD!</div><div class="n" id="nrn"></div><div class="s">1P · HIGH SCORE</div></div>
 </div>
 <script>
 const KINDS = [['수업 출석', 'CLASS · 수업 시간에만', 'main'], ['연습 시작', 'PRACTICE IN', ''], ['연습 끝', 'PRACTICE OUT', ''], ['운동 완료', '학원·집 · 단톡 인증', ''], ['연습일지', '수업정리 · 단톡 인증', '']];
@@ -233,7 +298,8 @@ function compute(raw) {
   return { list, cfg, S, E, today, now, fris, nextF, feed, FT, PC, PF, PE, PJ, PP, MIN, SH, name: String(g('시즌 이름', 'RAW SEASON')).trim() };
 }
 
-let PREV = null;
+let PREV = null, LEADER = null;
+function newRecord(n) { const el = document.getElementById('nr'); document.getElementById('nrn').textContent = n; el.classList.add('on'); fanfare(); setTimeout(() => el.classList.remove('on'), 4000); }
 const lead = (a, b) => a.pts > b.pts ? `2등과 ${a.pts - b.pts}P 차이` : a.streak !== b.streak ? '2등과 같은 점수 · 금요일 연속 기록으로 앞서요' : '2등과 같은 점수 · 개인연습 횟수로 앞서요';
 function countUp(el, to) { const t0 = performance.now(), d = 800; const f = t => { const k = Math.min(1, (t - t0) / d); el.firstChild.nodeValue = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 function render(anim) {
@@ -241,15 +307,15 @@ function render(anim) {
   const m = C.name.match(/^(.*?)(\d+)$/);
   document.getElementById('sn').innerHTML = (m ? `${esc(m[1])}<span>${m[2]}</span>` : esc(C.name)) + '<small>PRO</small>';
   const dd = C.nextF ? Math.round((D(C.nextF) - D(C.today)) / 864e5) : null;
-  document.getElementById('nx').textContent = C.today > C.E ? 'SEASON END' : dd === 0 ? `TODAY ${C.FT}` : dd != null ? `NEXT CLASS D-${dd}` : '';
+  document.getElementById('nx').textContent = C.today > C.E ? 'GAME OVER' : dd === 0 ? `STAGE ${C.FT}` : dd != null ? `NEXT STAGE D-${dd}` : '';
   document.getElementById('per').textContent = `${md(C.S)} — ${md(C.E)}  ·  FRIDAY ${C.fris.filter(f => f <= C.today).length} / ${C.fris.length}`;
-  const PILL = { on: ['p-on', '🔥 이어가는 중'], off: ['p-off', '💤 끊김'], sh: ['p-sh', '🛡 보호권'], wait: ['p-wait', C.today < C.S ? '시즌 시작 전' : C.nextF ? `첫 금요일 ${md(C.nextF)}` : '대기'] };
+  const PILL = { on: ['p-on', '🔥 COMBO 중'], off: ['p-off', '💤 끊김'], sh: ['p-sh', '🛡 1UP 보호권'], wait: ['p-wait', C.today < C.S ? '시즌 시작 전' : C.nextF ? `첫 금요일 ${md(C.nextF)}` : '대기'] };
   const FB = { ok: ['f-ok', '✓'], sh: ['f-sh', '🛡'], miss: ['f-miss', '✕'], up: ['f-up', ''], today: ['f-today', ''] };
   document.getElementById('rows').innerHTML = L.map((s, i) => `
-    <div class="row ${anim ? 'in' : ''} ${s.rank <= 3 ? 'top' : ''}" data-i="${i}" style="--i:${i}"><div class="rk">${String(s.rank).padStart(2, '0')}</div>
+    <div class="row ${anim ? 'in' : ''} ${s.rank <= 3 ? 'top' : ''}" data-i="${i}" style="--i:${i}"><div class="rk">${['1ST', '2ND', '3RD'][s.rank - 1] || s.rank + 'TH'}</div>
     <div class="nm">${esc(s.name)}</div><div class="pill ${PILL[s.status][0]}">${PILL[s.status][1]}</div>
     <div class="fr">${s.fr.map((f, j) => `<b class="${FB[f][0]}" style="--d:${j}">${FB[f][1]}</b>`).join('')}</div>
-    <div class="st ${s.streak ? '' : 'off'}">🔥${s.streak}</div><div class="pt">${s.pts}<small>P</small></div></div>`).join('');
+    <div class="st ${s.streak ? '' : 'off'}">x${s.streak}🔥</div><div class="pt">${s.pts}<small>P</small></div></div>`).join('');
   document.querySelectorAll('.row').forEach(el => {
     const st = L[+el.dataset.i]; el.onclick = () => openUser(st.name);
     if (anim) countUp(el.querySelector('.pt'), st.pts);
@@ -263,6 +329,10 @@ function render(anim) {
   const nw = L.filter(s => s.practicing).sort((a, b) => a.practicing < b.practicing ? -1 : 1);
   document.getElementById('now').innerHTML = nw.length ? nw.map(s => `<div class="now"><div><i></i>${esc(s.name)}</div><span>${s.practicing}~</span></div>`).join('') : '<div class="empty">지금 연습실에 체크인한 사람이 없어요</div>';
   const w = L.filter(s => s.rank === 1), nx = L.find(s => s.rank > 1);
+  // NEW RECORD! 단독 1등이 바뀌면 (오락실 테마, 2026-11-30)
+  const ldr = w.length === 1 && w[0].pts > 0 ? w[0].name : null;
+  if (!anim && LEADER && ldr && ldr !== LEADER && C.today >= C.S && C.today <= C.E) newRecord(ldr);
+  if (ldr) LEADER = ldr;
   document.getElementById('port').innerHTML = w.length ? `<b style="font-family:'Noto Sans KR';font-style:normal;font-size:${w.length > 1 ? 30 : 44}px">${w.map(s => esc(s.name)).join(' · ')}</b>` : '';
   document.getElementById('portn').innerHTML = (w.length ? `${w[0].pts}P` : '') + (w.length > 1 ? ' · 지금 완전 동점이에요!' : nx ? ' · ' + lead(w[0], nx) : '') + `<br>${md(C.E)} 시즌 마감`;
   document.getElementById('rules').innerHTML = `<b>전문반 ${C.PF}P · 수업 ${C.PC}P · 개인연습 ${C.MIN}분+ ${C.PP}P<br>운동 ${C.PE}P · 연습일지 ${C.PJ}P · 수업 일 연속 +1</b><br>월말평가 준비는 기록만 · 연습은 수업 시간 제외<br>수업 출석은 장르·고정수업 시간에만<br>금요일 빠지면 🔥 0부터 · 🛡 보호권 시즌 ${C.SH}장<br>(보호권은 수업 전 보호자 연락 시에만)
@@ -369,9 +439,11 @@ function press(x) {
 // 체크 효과음 (원장님 2026-11-11 D6): 성공 '띵동', 실패 '삑'. 화면을 누른 뒤에만 소리 남
 let AC = null; addEventListener('pointerdown', () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} });
 function beep(ok) { try { if (!AC) return; const t = AC.currentTime, notes = ok ? [[988, 0], [1319, .12]] : [[196, 0], [185, .14]];
-  notes.forEach(([f, d]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = ok ? 'sine' : 'square'; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(ok ? .35 : .12, t + d + .02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + (ok ? .32 : .2));
+  notes.forEach(([f, d]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(ok ? .16 : .1, t + d + .02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + (ok ? .32 : .2));
     o.connect(g).connect(AC.destination); o.start(t + d); o.stop(t + d + .35); }); } catch (e) {} }
+function fanfare() { try { if (!AC) return; const t = AC.currentTime; [[523, 0], [659, .12], [784, .24], [1047, .36], [784, .52], [1047, .64]].forEach(([f, d]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'square'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(.14, t + d + .02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + .14); o.connect(g).connect(AC.destination); o.start(t + d); o.stop(t + d + .16); }); } catch (e) {} }
 function send() {
   const done = r => {
     beep(!!r.ok);
@@ -402,7 +474,7 @@ function finalScenes() {
      <div class="a-sub rise" style="animation-delay:.85s">축하해요! 이번 시즌 1등 👏</div>`,
     `<div class="a-k swipe">FINAL TOP 3</div><div class="pod">${[top[1], top[0], top[2]].filter(Boolean).map((s, i) => `
      <div class="${s === top[0] ? 'p1' : ''} rise" style="animation-delay:${[.35, .1, .55][i]}s"><div class="r">${String(s.rank).padStart(2, '0')}</div><div class="n">${esc(s.name)}</div><div class="v"><span class="cu" data-to="${s.pts}">0</span>P</div></div>`).join('')}</div>`,
-    `<div class="a-k swipe">THANK YOU</div><div class="a-big slam" style="margin-top:18px">${m ? esc(m[1]) + '<span class="o">' + m[2] + '</span>' : esc(C.name)}</div><div class="a-mid rise" style="margin-top:26px;animation-delay:.45s">모두 수고했어요 👏</div><div class="a-sub rise" style="animation-delay:.7s">다음 시즌에서 다시 만나요</div>`];
+    `<div class="a-k swipe">GAME OVER · THANK YOU</div><div class="a-big slam" style="margin-top:18px">${m ? esc(m[1]) + '<span class="o">' + m[2] + '</span>' : esc(C.name)}</div><div class="a-mid rise" style="margin-top:26px;animation-delay:.45s">모두 수고했어요 👏</div><div class="a-sub rise" style="animation-delay:.7s">CONTINUE? → 다음 시즌에서 다시 만나요</div>`];
 }
 function scenes() {
   if (C.today > C.E) return finalScenes();
@@ -412,7 +484,7 @@ function scenes() {
   const m = C.name.match(/^(.*?)(\d+)$/);
   const out = [];
   out.push(`<div class="a-k swipe">PRO 전문반 · ${md(C.S)} — ${md(C.E)}</div><div class="a-big slam" style="margin-top:18px;animation-delay:.12s">${m ? esc(m[1]) + '<span class="o">' + m[2] + '</span>' : esc(C.name)}</div>
-    <div class="a-mid rise a-gold" style="margin-top:26px;animation-delay:.45s;font-family:Montserrat;font-style:italic">${dd === 0 ? 'TODAY ' + esc(C.FT) : dd != null ? 'NEXT CLASS D-' + dd : 'SEASON END'}</div>`);
+    <div class="a-mid rise a-gold" style="margin-top:26px;animation-delay:.45s;font-family:Montserrat;font-style:italic">${dd === 0 ? 'TODAY ' + esc(C.FT) : dd != null ? 'NEXT STAGE D-' + dd : 'GAME OVER'}</div>`);
   if (top.length) out.push(`<div class="a-k swipe">SEASON TOP 3</div><div class="pod">${[top[1], top[0], top[2]].filter(Boolean).map((s, i) => `
     <div class="${s === top[0] ? 'p1' : ''} rise" style="animation-delay:${[.35, .1, .55][i]}s"><div class="r">${String(s.rank).padStart(2, '0')}</div><div class="n">${esc(s.name)}</div><div class="v"><span class="cu" data-to="${s.pts}">0</span>P</div></div>`).join('')}</div>`);
   if (kings.length) out.push(`<div class="a-k swipe">🔥 STREAK KING</div><div class="a-big slam" style="margin-top:18px;animation-delay:.1s"><span class="cu" data-to="${mx}">0</span>주 <span class="o">연속</span></div>
@@ -425,7 +497,7 @@ function scenes() {
     <div class="a-big slam" style="margin-top:10px;animation-delay:.35s;font-family:'Noto Sans KR';font-style:normal">${w.map(s => esc(s.name)).join(' · ')}</div>
     <div class="a-mid rise a-gold" style="margin-top:22px;animation-delay:.6s;font-family:Montserrat;font-style:italic"><span class="cu" data-to="${w[0].pts}">0</span>P</div>
     <div class="a-sub rise" style="animation-delay:.85s">${w.length > 1 ? '완전 동점! 한 번만 더 오면 단독 1등' : (L.find(s => s.rank > 1) ? lead(w[0], L.find(s => s.rank > 1)) + ' · 아직 뒤집을 수 있어요' : '')} · ${md(C.E)} 마감</div>`); }
-  out.push(`<div class="a-k swipe">RAW SEASON</div><div class="tapbig slam" style="margin-top:20px">TAP YOUR<br>NAME 👆</div><div class="a-sub rise" style="animation-delay:.4s">내 이름을 눌러서 출석 · 연습 · 운동 · 연습일지 체크</div>`);
+  out.push(`<div class="a-k swipe">RAW SEASON</div><div class="tapbig slam" style="margin-top:20px">TAP YOUR<br>NAME 👆</div><div class="a-sub rise" style="animation-delay:.4s">INSERT COIN · 내 이름을 눌러서 출석 · 연습 · 운동 · 연습일지 체크</div>`);
   return out;
 }
 function playAttract(i) {

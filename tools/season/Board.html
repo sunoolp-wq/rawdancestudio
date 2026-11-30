@@ -276,7 +276,7 @@ function compute(raw) {
   const cfg = {}; raw.cfg.slice(1).forEach(r => { if (r[0] !== '') cfg[String(r[0]).trim()] = r[1]; });
   const g = (k, d) => { const e = Object.entries(cfg).find(([n]) => n.startsWith(k)); return e && e[1] !== '' ? e[1] : d; };
   const S = String(g('시즌 시작', '')).slice(0, 10), E = String(g('시즌 끝', '')).slice(0, 10);
-  const PC = +g('수업 점수', 10), PF = +g('전문반 고정수업 점수', 20), PE = +g('운동 루틴 점수', 10), PP = +g('개인연습 점수', 10), MIN = +g('연습 인정 최소 분', 30);
+  const PC = +g('수업 점수', 10), PF = +g('전문반 고정수업 점수', 20), PE = +g('운동 루틴 점수', 10), PS = +g('셀렉 점수', 10), PP = +g('개인연습 점수', 10), MIN = +g('연습 인정 최소 분', 30);
   const LP = +g('지각 출석 점수', 50), SH = +g('보호권', 1), FW = +g('고정수업 요일', 5), FT = String(g('고정수업 시간', '18:30'));
   const now = raw.now, today = now.slice(0, 10);
   const fris = []; for (let d = D(S); ymd(d) <= E; d.setDate(d.getDate() + 1)) if (d.getDay() === FW && !isHoli(ymd(d))) fris.push(ymd(d));
@@ -305,6 +305,9 @@ function compute(raw) {
       else if (d < today) dstreak = 0; });
     const ex = new Set(mine.filter(x => x.k === '운동 완료').map(x => x.note.slice(0, 10) || x.d));
     ex.forEach(d => items.push({ d, t: '', what: '운동 루틴', tag: '운동', pts: PE }));
+    // 셀렉 (원장님 2026-12-01): 선생님이 골라 같이 영상 찍은 학생. 같은 날 같은 수업은 1번
+    const selSeen = new Set(), sel = mine.filter(x => x.k === '셀렉' && !selSeen.has(x.d + base(x.note)) && selSeen.add(x.d + base(x.note)));
+    sel.forEach(x => items.push({ d: x.d, t: x.t.slice(11, 16), what: `셀렉 · ${(base(x.note) || '').slice(6) || '영상'}`, tag: '셀렉', pts: PS }));
     // 개인연습: 하루 합계(수업 시간 제외)가 MIN분 이상이면 그날 1회 인정 (원장님 2026-11-10)
     const prac = new Set(), pday = {}; let open = null;
     // 자정 넘긴 연습: 다음 날 새벽 6시 전 [연습 끝]까지 시작한 날(open.d) 연습으로 (원장님 2026-11-13)
@@ -318,15 +321,15 @@ function compute(raw) {
     let streak = 0; for (let i = decided.length - 1; i >= 0 && decided[i] !== 'miss'; i--) streak++;
     const lastD = decided[decided.length - 1];
     const status = !decided.length ? 'wait' : lastD === 'miss' ? 'off' : lastD === 'sh' ? 'sh' : 'on';
-    return { name, fr, streak, status, perfect: !decided.includes('miss'), practicing, shUsed: fr.includes('sh'), prac: prac.size, genre, ex: ex.size, pro: proDays.size, items: items.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t)),
-      dstreak, pts: clsPts + dayBonus + prac.size * PP + ex.size * PE };
+    return { name, fr, streak, status, perfect: !decided.includes('miss'), practicing, shUsed: fr.includes('sh'), prac: prac.size, genre, ex: ex.size, sel: sel.length, pro: proDays.size, items: items.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t)),
+      dstreak, pts: clsPts + dayBonus + prac.size * PP + ex.size * PE + sel.length * PS };
   }).sort((a, b) => b.pts - a.pts || b.streak - a.streak || b.prac - a.prac || a.name.localeCompare(b.name, 'ko'));
   // 동점 → 금요일 연속 기록 → 개인연습 횟수 (원장님 2026-11-10). 셋 다 같을 때만 같은 순위
   const same = (a, b) => a.pts === b.pts && a.streak === b.streak && a.prac === b.prac;
   let rk = 0; list.forEach((s, i) => { rk = i && same(list[i - 1], s) ? rk : i + 1; s.rank = rk; });
   const nextF = fris.find(f => f >= today);
   const feed = log.filter(x => x.d === today && x.k !== '연습 시작').slice(-6).reverse();
-  return { list, cfg, S, E, today, now, fris, nextF, feed, FT, PC, PF, PE, PP, MIN, SH, name: String(g('시즌 이름', 'RAW SEASON')).trim() };
+  return { list, cfg, S, E, today, now, fris, nextF, feed, FT, PC, PF, PE, PS, PP, MIN, SH, name: String(g('시즌 이름', 'RAW SEASON')).trim() };
 }
 
 let PREV = null, LEADER = null;
@@ -356,7 +359,7 @@ function render(anim) {
   PREV = Object.fromEntries(L.map(s => [s.name, s.pts]));
   // [순위] 탭에 저장 (시트가 바뀐 경우만 실제로 씀)
   if (API && API.save) { const ST = { on: '이어가는 중', off: '끊김', sh: '보호권', wait: '첫 금요일 전' }, FS = { ok: '✓', sh: '🛡', miss: '✕', up: '○', today: '·' };
-    API.save(JSON.stringify(L.map(s => [s.rank, s.name, s.pts, s.streak, ST[s.status], s.fr.map(f => FS[f]).join(' '), s.genre, s.prac, s.ex]))); }
+    API.save(JSON.stringify(L.map(s => [s.rank, s.name, s.pts, s.streak, ST[s.status], s.fr.map(f => FS[f]).join(' '), s.genre, s.prac, s.ex, s.sel]))); }
   const nw = L.filter(s => s.practicing).sort((a, b) => a.practicing < b.practicing ? -1 : 1);
   document.getElementById('now').innerHTML = nw.length ? nw.map(s => `<div class="now"><div><i></i>${esc(s.name)}</div><span>${s.practicing}~</span></div>`).join('') : '<div class="empty">지금 연습실에 체크인한 사람이 없어요</div>';
   const w = L.filter(s => s.rank === 1), nx = L.find(s => s.rank > 1);
@@ -366,7 +369,7 @@ function render(anim) {
   if (ldr) LEADER = ldr;
   document.getElementById('port').innerHTML = w.length ? `<b style="font-family:'Noto Sans KR';font-style:normal;font-size:${w.length > 1 ? 30 : 44}px">${w.map(s => esc(s.name)).join(' · ')}</b>` : '';
   document.getElementById('portn').innerHTML = (w.length ? `${w[0].pts}P` : '') + (w.length > 1 ? ' · 지금 완전 동점이에요!' : nx ? ' · ' + lead(w[0], nx) : '') + `<br>${md(C.E)} 시즌 마감`;
-  document.getElementById('rules').innerHTML = `<b>전문반 ${C.PF}P · 수업 ${C.PC}P · 개인연습 ${C.MIN}분+ ${C.PP}P<br>운동 ${C.PE}P · 수업 일 연속 +1</b><br>월말평가 준비는 기록만 · 연습은 수업 시간 제외<br>수업 출석은 장르·고정수업 시간에만<br>금요일 빠지면 🔥 0부터 · 🛡 보호권 시즌 ${C.SH}장<br>(보호권은 수업 전 보호자 연락 시에만)
+  document.getElementById('rules').innerHTML = `<b>전문반 ${C.PF}P · 수업 ${C.PC}P · 개인연습 ${C.MIN}분+ ${C.PP}P<br>운동 ${C.PE}P · 🎬셀렉 ${C.PS}P · 수업 일 연속 +1</b><br>월말평가 준비는 기록만 · 연습은 수업 시간 제외<br>수업 출석은 장르·고정수업 시간에만<br>금요일 빠지면 🔥 0부터 · 🛡 보호권 시즌 ${C.SH}장<br>(보호권은 수업 전 보호자 연락 시에만)
     <div class="lg"><span><b class="f-ok"></b>출석</span><span><b class="f-sh"></b>보호권</span><span><b class="f-miss"></b>결석</span><span><b class="f-up"></b>예정</span></div>`;
 }
 
@@ -388,7 +391,7 @@ function myRecord(n) {
   const week = st.items.filter(x => x.d >= wk && x.d <= C.today), wsum = week.reduce((a, x) => a + x.pts, 0);
   const DW = ['일', '월', '화', '수', '목', '금', '토'];
   box().innerHTML = `<h2>${esc(n)} <span style="font-family:Montserrat;font-style:italic;color:#f5be46">${st.pts}P</span></h2>
-    <p>시즌 ${st.rank}위 · 🔥 금요일 ${st.streak}주 연속 · 📅 ${st.dstreak}일 연속<br>전문반 ${st.pro}회 · 장르 ${st.genre}회 · 개인연습 ${st.prac}일 · 운동 ${st.ex}일</p>
+    <p>시즌 ${st.rank}위 · 🔥 금요일 ${st.streak}주 연속 · 📅 ${st.dstreak}일 연속<br>전문반 ${st.pro}회 · 장르 ${st.genre}회 · 개인연습 ${st.prac}일 · 운동 ${st.ex}일${st.sel ? ` · 🎬 셀렉 ${st.sel}회` : ''}</p>
     <div class="mine"><div class="mh">이번 주 (${md(wk)}~) <b>+${wsum}P</b></div>${week.length ? week.map(x => `<div class="mr"><span>${md(x.d)}(${DW[D(x.d).getDay()]}) ${x.t}</span><em>${esc(x.tag)}</em><b>${esc(x.what)}</b><i>${x.pts ? '+' + x.pts + 'P' : '0P'}</i></div>`).join('') : '<div class="mr" style="justify-content:center;color:#8f8a9c">이번 주 기록이 아직 없어요</div>'}</div>
     <button class="x" id="bk">← 돌아가기</button><button class="x" id="cx" style="margin-left:8px">닫기</button>`;
   document.getElementById('bk').onclick = () => openUser(n); document.getElementById('cx').onclick = close;
@@ -550,7 +553,7 @@ setInterval(() => { if (!attOn && mono() - lastTouch > IDLE_MS) startAttract(); 
 // ── 원장님 몰아 출석 (원장님 2026-12-01: "애들이 출석 안 했을 때 내가 좀 더 편하게") ──
 // 태블릿: 왼쪽 위 RAW 로고 탭 → 원장님 비밀번호 / 폰: 웹앱 주소 끝에 ?admin=1 (원장님 구글 계정으로만 열림, 폰에는 비밀번호 기억)
 // 날짜(최근 14일·시즌 안) → 수업 → 온 학생 여러 명 체크 → 저장. 기록 시각 = 그 수업 시작 시각, E열 '원장님 처리'
-const ADM = { pin: '', day: null, label: '', pick: new Set(), phone: false, t: null, busy: false, msg: '', bad: false };
+const ADM = { pin: '', day: null, label: '', pick: new Set(), phone: false, t: null, busy: false, msg: '', bad: false, mode: 'att' }; // mode: att 출석 / sel 셀렉 +P
 const admEl = () => document.getElementById('adm'), admW = () => document.getElementById('admw');
 const DOWK = ['일', '월', '화', '수', '목', '금', '토'];
 const admOnNow = () => admEl().classList.contains('on');
@@ -589,20 +592,22 @@ function admSet(r, fresh) {
   admRender();
 }
 function admRender() {
-  admIdle(); const r = ADM.day, done = new Set(r.done[ADM.label] || []);
+  admIdle(); const r = ADM.day, SEL = ADM.mode === 'sel', src = SEL ? (r.sel || {}) : r.done, done = new Set(src[ADM.label] || []);
   const dayBtn = d => `<button data-d="${d}" class="${d === r.date ? 'sel' : ''}">${d === r.today ? '오늘' : d === r.days[1] && r.days[0] === r.today ? '어제' : md(d)}<small>${md(d)}(${DOWK[D(d).getDay()]})</small></button>`;
-  const clsBtn = c => { const n = (r.done[c.label] || []).length; return `<button data-c="${esc(c.label)}" class="${c.label === ADM.label ? 'sel' : ''}">${esc(c.label.slice(6))}<small>${esc(c.range.slice(0, 11))}${c.teacher ? ' · ' + esc(c.teacher) : ''}${n ? ' · 출석 ' + n + '명' : ''}</small></button>`; };
-  const stuBtn = n => { const dn = done.has(n), full = !dn && (r.count[n] || 0) >= 3;
-    return `<button data-n="${esc(n)}" class="${dn || full ? 'dn' : ADM.pick.has(n) ? 'on' : ''}"${dn || full ? ' disabled' : ''}>${esc(n)}${dn ? '<small>✓ 출석함</small>' : full ? '<small>오늘 3번 다 참</small>' : ''}</button>`; };
-  const left = r.stu.filter(n => !done.has(n) && (r.count[n] || 0) < 3);
-  admW().innerHTML = `<div class="top"><h1>원장님 출석 처리<small>ADMIN · 고른 학생은 '원장님 처리'로 기록돼요</small></h1><button class="x" id="ax">닫기</button></div>
+  const clsBtn = c => { const n = (src[c.label] || []).length; return `<button data-c="${esc(c.label)}" class="${c.label === ADM.label ? 'sel' : ''}">${esc(c.label.slice(6))}<small>${esc(c.range.slice(0, 11))}${c.teacher ? ' · ' + esc(c.teacher) : ''}${n ? (SEL ? ' · 셀렉 ' : ' · 출석 ') + n + '명' : ''}</small></button>`; };
+  const stuBtn = n => { const dn = done.has(n), full = !SEL && !dn && (r.count[n] || 0) >= 3;
+    return `<button data-n="${esc(n)}" class="${dn || full ? 'dn' : ADM.pick.has(n) ? 'on' : ''}"${dn || full ? ' disabled' : ''}>${esc(n)}${dn ? (SEL ? '<small>✓ 셀렉 받음</small>' : '<small>✓ 출석함</small>') : full ? '<small>오늘 3번 다 참</small>' : ''}</button>`; };
+  const left = r.stu.filter(n => !done.has(n) && (SEL || (r.count[n] || 0) < 3));
+  admW().innerHTML = `<div class="top"><h1>원장님 화면<small>ADMIN · 고른 학생은 '원장님 처리'로 기록돼요</small></h1><button class="x" id="ax">닫기</button></div>
+    <div class="chips" style="margin-top:16px"><button data-m="att" class="${SEL ? '' : 'sel'}">출석 처리<small>안 누른 학생 대신</small></button><button data-m="sel" class="${SEL ? 'sel' : ''}">🎬 셀렉 +${r.selPts || 10}P<small>선생님이 골라 같이 영상 찍음 (자진 X)</small></button></div>
     <h3>날짜</h3><div class="chips">${r.days.slice(0, 8).map(dayBtn).join('')}</div>
     <h3>수업</h3>${r.holiday ? '<div class="empty">휴강일이에요</div>' : r.classes.length ? `<div class="chips">${r.classes.map(clsBtn).join('')}</div>` : '<div class="empty">이날은 출석 수업이 없어요 (K-POP 제외)</div>'}
-    ${ADM.label ? `<h3>온 학생 누르기 <span style="color:#8f8a9c">· ${esc(ADM.label.slice(6))} ${md(r.date)}</span></h3><div class="grid">${r.stu.map(stuBtn).join('')}</div>
-    ${left.length ? `<div class="chips" style="margin-top:10px"><button class="x" id="aall">${ADM.pick.size === left.length ? '선택 모두 해제' : '안 한 학생 모두 선택'}</button></div>` : ''}` : ''}
+    ${ADM.label ? `<h3>${SEL ? '셀렉된 학생 누르기' : '온 학생 누르기'} <span style="color:#8f8a9c">· ${esc(ADM.label.slice(6))} ${md(r.date)}</span></h3><div class="grid">${r.stu.map(stuBtn).join('')}</div>
+    ${left.length && !SEL ? `<div class="chips" style="margin-top:10px"><button class="x" id="aall">${ADM.pick.size === left.length ? '선택 모두 해제' : '안 한 학생 모두 선택'}</button></div>` : ''}` : ''}
     ${ADM.msg ? `<div class="msg ${ADM.bad ? 'bad' : ''}">${ADM.msg}</div>` : ''}
-    <div class="save"><div><button class="go" id="ago"${ADM.pick.size && !ADM.busy ? '' : ' disabled'}>${ADM.busy ? '저장 중…' : ADM.pick.size ? ADM.pick.size + '명 출석 저장' : '학생을 골라 주세요'}</button></div></div>`;
+    <div class="save"><div><button class="go" id="ago"${ADM.pick.size && !ADM.busy ? '' : ' disabled'}>${ADM.busy ? '저장 중…' : ADM.pick.size ? ADM.pick.size + (SEL ? `명 셀렉 +${r.selPts || 10}P 저장` : '명 출석 저장') : '학생을 골라 주세요'}</button></div></div>`;
   document.getElementById('ax').onclick = admClose;
+  admW().querySelectorAll('[data-m]').forEach(b => b.onclick = () => { ADM.mode = b.dataset.m; ADM.pick = new Set(); ADM.msg = ''; admRender(); });
   admW().querySelectorAll('[data-d]').forEach(b => b.onclick = () => { ADM.msg = ''; ADM.pick = new Set(); admLoad(b.dataset.d); });
   admW().querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ADM.label = b.dataset.c; ADM.pick = new Set(); ADM.msg = ''; admRender(); });
   admW().querySelectorAll('[data-n]:not([disabled])').forEach(b => b.onclick = () => { const n = b.dataset.n; ADM.pick.has(n) ? ADM.pick.delete(n) : ADM.pick.add(n); ADM.msg = ''; admRender(); });
@@ -611,11 +616,12 @@ function admRender() {
 }
 function admSave() {
   if (!ADM.pick.size || ADM.busy) return; ADM.busy = true; admRender();
-  API.adminCheckIn(ADM.pin, ADM.day.date, ADM.label, [...ADM.pick], r => {
+  const SEL = ADM.mode === 'sel';
+  API.adminCheckIn(ADM.pin, ADM.day.date, ADM.label, [...ADM.pick], SEL ? '셀렉' : '수업 출석', r => {
     ADM.busy = false;
     if (!r || !r.ok) { ADM.msg = esc((r && r.msg) || '연결 오류, 다시 눌러 주세요'); ADM.bad = true; beep(false); return admRender(); }
     beep(true); ADM.bad = false;
-    ADM.msg = `✅ ${esc(ADM.label.slice(6))} ${md(ADM.day.date)} · ${r.added.length}명 출석 저장${r.added.length ? ' (' + r.added.map(esc).join(', ') + ')' : ''}` + (r.skipped.length ? `<br>건너뜀: ${r.skipped.map(esc).join(', ')}` : '');
+    ADM.msg = `✅ ${esc(ADM.label.slice(6))} ${md(ADM.day.date)} · ${r.added.length}명 ${SEL ? '셀렉 +' + (ADM.day.selPts || 10) + 'P' : '출석'} 저장${r.added.length ? ' (' + r.added.map(esc).join(', ') + ')' : ''}` + (r.skipped.length ? `<br>건너뜀: ${r.skipped.map(esc).join(', ')}` : '');
     ADM.pick = new Set(); admSet(r.day, false); load();
   });
 }
@@ -632,7 +638,7 @@ const API = window.google && google.script && google.script.run ? {
   save: j => google.script.run.withFailureHandler(() => {}).saveBoard(j),
   checkIn: (n, p, k, note, cb) => google.script.run.withSuccessHandler(cb).withFailureHandler(e => cb({ ok: false, msg: '연결 오류, 다시 눌러 주세요' })).checkIn(n, p, k, note),
   adminDay: (p, d, cb) => google.script.run.withSuccessHandler(cb).withFailureHandler(() => cb({ ok: false, msg: '연결 오류, 다시 해 주세요' })).adminDay(p, d),
-  adminCheckIn: (p, d, l, names, cb) => google.script.run.withSuccessHandler(cb).withFailureHandler(() => cb({ ok: false, msg: '연결 오류, 다시 눌러 주세요' })).adminCheckIn(p, d, l, names)
+  adminCheckIn: (p, d, l, names, kind, cb) => google.script.run.withSuccessHandler(cb).withFailureHandler(() => cb({ ok: false, msg: '연결 오류, 다시 눌러 주세요' })).adminCheckIn(p, d, l, names, kind)
 } : window.MOCK;
 function net(ok) { const el = document.getElementById('net'); if (el) el.style.display = ok ? 'none' : 'block'; if (!ok) setTimeout(load, 15000); }
 let first = true, fetchedAt = Date.now(), lastLoad = 0;

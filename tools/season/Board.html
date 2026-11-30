@@ -203,6 +203,7 @@ body{color:#e8ffe9}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
 /* ══ 원장님 몰아 출석 (원장님 2026-12-01): 태블릿 RAW 로고 길게 누르기 / 폰 ?admin=1. 화면 비율과 상관없이 꽉 차게 (#stage 밖) ══ */
+.hd img{cursor:pointer;padding:14px;margin:-14px;box-sizing:content-box;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
 #adm{position:fixed;inset:0;z-index:50;background:#050608;color:#e8ffe9;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:"Do Hyeon","Noto Sans KR",sans-serif}
 #adm.on{display:block}
 #adm .w{max-width:820px;margin:0 auto;padding:18px 16px 120px}
@@ -547,7 +548,7 @@ addEventListener('pointerdown', () => { lastTouch = mono(); if (attOn) stopAttra
 setInterval(() => { if (!attOn && mono() - lastTouch > IDLE_MS) startAttract(); }, 1000);
 
 // ── 원장님 몰아 출석 (원장님 2026-12-01: "애들이 출석 안 했을 때 내가 좀 더 편하게") ──
-// 태블릿: 왼쪽 위 RAW 로고를 1.2초 누르기 → 원장님 비밀번호 / 폰: 웹앱 주소 끝에 ?admin=1 (원장님 구글 계정으로만 열림, 폰에는 비밀번호 기억)
+// 태블릿: 왼쪽 위 RAW 로고 탭 → 원장님 비밀번호 / 폰: 웹앱 주소 끝에 ?admin=1 (원장님 구글 계정으로만 열림, 폰에는 비밀번호 기억)
 // 날짜(최근 14일·시즌 안) → 수업 → 온 학생 여러 명 체크 → 저장. 기록 시각 = 그 수업 시작 시각, E열 '원장님 처리'
 const ADM = { pin: '', day: null, label: '', pick: new Set(), phone: false, t: null, busy: false, msg: '', bad: false };
 const admEl = () => document.getElementById('adm'), admW = () => document.getElementById('admw');
@@ -618,11 +619,10 @@ function admSave() {
     ADM.pick = new Set(); admSet(r.day, false); load();
   });
 }
-// 태블릿 입구: RAW 로고 1.2초 누르기
-(() => { const logo = document.querySelector('.hd img'); if (!logo) return; let t = null;
-  logo.style.touchAction = 'none'; logo.addEventListener('contextmenu', e => e.preventDefault());
-  logo.addEventListener('pointerdown', () => { clearTimeout(t); t = setTimeout(() => admOpen(false), 1200); });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => logo.addEventListener(ev, () => clearTimeout(t))); })();
+// 태블릿 입구: RAW 로고 한 번 탭 (원장님 2026-12-01: 길게 누르기는 안드로이드가 가로채서 안 열림 → 탭으로). 비밀번호가 있어 학생은 못 들어감
+(() => { const logo = document.querySelector('.hd img'); if (!logo) return;
+  logo.draggable = false; logo.addEventListener('contextmenu', e => e.preventDefault());
+  logo.addEventListener('click', e => { e.stopPropagation(); admOpen(false); }); })();
 // 폰 입구: 주소 끝 ?admin=1
 try { if (window.google && google.script && google.script.url) google.script.url.getLocation(l => { if (l && l.parameter && l.parameter.admin) admOpen(true); }); } catch (e) {}
 

@@ -10,7 +10,8 @@
 | 1208_쌤15초_GAON_BASIC | 1201 베이직 유튜브 | 29~44초, 쌤+2명 |
 | 1208_쌤15초_ARIN_GIRLISH | 1201 걸리시 유튜브 | 58~73초, 쌤 솔로 |
 | 1210_쌤15초_GAON_BASIC | 1201 베이직 유튜브 | 8~23초, 단체 (화요일과 다른 구간) |
+| 1209_쌤15초_HANNA_JAZZ | 원장님이 보낸 수업_홍보_영상_1.mp4 (HANNA 솔로, 720p) | 3~18초, POP-UP CLASS · 12/9 (수) 20:50 |
 
 - 만든 방법: `follow_yolo.py --pick-x 0.5 --pick-t 0.6` → `make_reel2.js` (오락실 디자인), 17초(영상 15 + 끝 화면 2)
 - 재탕 (드라이브에 새 영상 없음 → 맥 예약 스크립트가 그 쌤 최근 15초 자동 사용): 수 WAACKING J, 목 HIP HOP NOFF, 목 CHOREO HWAN.U, 금 PRO YELLS, 금 GIRLS HIPHOP MINKYUNG
-- 수 JAZZ HANNA(대강, `extra.json` 반영): 원장님이 준 인스타 링크가 클라우드에서 안 열림 → [확인필요: 영상 파일을 드라이브에 올려 주시면 `1209_쌤15초_HANNA_JAZZ` 만들기]
+- 수 JAZZ HANNA(대강, `extra.json` 반영): 인스타 링크는 클라우드에서 안 열려서 원장님이 영상 파일을 직접 보내 줌 → 완료

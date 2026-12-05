@@ -49,5 +49,30 @@
   "file": "music/lisa_sawadika.mp3",
   "start": 103.0,
   "volume": 0.9
+ },
+ "2026-12-07": {
+  "file": "music/ateez_up.mp3",
+  "start": 197.5,
+  "volume": 0.9
+ },
+ "2026-12-08": {
+  "file": "music/rescene_with.mp3",
+  "start": 151.0,
+  "volume": 0.9
+ },
+ "2026-12-09": {
+  "file": "music/song3.mp3",
+  "start": 149.5,
+  "volume": 0.9
+ },
+ "2026-12-10": {
+  "file": "music/ive_looks_can_kill.mp3",
+  "start": 32.5,
+  "volume": 0.9
+ },
+ "2026-12-11": {
+  "file": "music/lisa_sawadika.mp3",
+  "start": 103.0,
+  "volume": 0.9
  }
 }

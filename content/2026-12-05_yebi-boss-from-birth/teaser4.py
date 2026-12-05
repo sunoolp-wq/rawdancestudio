@@ -40,7 +40,7 @@ ea=end[...,3:4].astype(np.float32)/255; ec=end[...,:3].astype(np.float32)
 src=subprocess.Popen(['ffmpeg','-loglevel','error','-ss',str(T0),'-t',str(TCUT-T0+0.1),'-i','base4.mp4','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{OW}x{OH}','-r',str(FPS),'-i','-',
    '-ss',str(T0),'-t',str(TEND),'-i','src/music.mp3','-filter_complex',
-   f'[1:a]afade=t=in:d=0.25,afade=t=out:st={TCUT-T0+0.12}:d=0.7,apad[a]','-map','0:v','-map','[a]','-t',str(TEND),
+   f'[1:a]afade=t=in:d=0.25,afade=t=out:st={TEND-1.0}:d=1.0,apad[a]','-map','0:v','-map','[a]','-t',str(TEND),
    '-c:v','libx264','-crf','18' if MODE=='final' else '26','-preset','medium' if MODE=='final' else 'veryfast',
    '-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
 n=0; N=int(round(TEND*FPS)); last=None

@@ -22,6 +22,17 @@ def plan(t):
     if t<49.32:
         u=(t-48.58)/0.74; u=3*u*u-2*u**3; return 'full', 960.0, .5, 1.0+0.08*u                                    # 달려와 뛰기
     return 'full', 960.0, .5, 1.0+0.04*(t-49.32)/0.24
+TJ,TW=49.32,0.13                                    # 4명 점프 → 단체 공중 전환 (원장님: 점프하는 느낌)
+def jump(g,t):
+    # 나가는 화면은 위로 휙 올라가고, 들어오는 화면은 아래에서 휙 올라와 멈춤 + 세로 흔들림 번짐 + 한 프레임 살짝 밝게
+    if TJ-TW<=t<TJ: u=(t-(TJ-TW))/TW; dy=-(u*u)*0.38*OH; bl=u
+    elif TJ<=t<TJ+0.1: u=(t-TJ)/0.1; dy=((1-u)**2)*0.38*OH; bl=1-u
+    else: return g
+    M=np.float32([[1,0,0],[0,1,dy]]); g=cv2.warpAffine(g,M,(OW,OH),borderMode=cv2.BORDER_REFLECT)
+    k=max(1,int(bl*90*OH/1920))
+    if k>1: g=cv2.filter2D(g,-1,np.ones((k,1),np.float32)/k)
+    if abs(t-TJ)<0.5/FPS: g=np.clip(g*1.35+18,0,255)
+    return g
 yy,xx=np.mgrid[0:OH,0:OW]; r=np.sqrt(((xx-OW/2)/(OW/2))**2+((yy-OH*0.47)/(OH/2))**2)
 vig=np.clip(1.05-0.45*np.clip(r-0.35,0,None),0.45,1.0)[...,None].astype(np.float32)
 end=cv2.imread('cards/vend2.png',cv2.IMREAD_UNCHANGED); end=cv2.resize(end,(OW,OH),interpolation=cv2.INTER_AREA)
@@ -53,6 +64,7 @@ while n<N:
             bh=int(OW*BH/BW); fg=cv2.resize(f[int(SH/2-BH/2):int(SH/2+BH/2), int(bx-BW/2):int(bx+BW/2)],(OW,bh),interpolation=cv2.INTER_AREA)
             y0=int(OH*0.47-bh/2); bg[y0:y0+bh]=fg; g=bg
         g=np.clip((g/255)**1.12*255*0.92*vig,0,255)      # 티저용 조금 더 어둡게 + 가장자리 어둡게
+        g=jump(g,t)
         out=g.astype(np.uint8)
     else:
         te=t-(TCUT-T0)-T0+T0; dt=t-TCUT

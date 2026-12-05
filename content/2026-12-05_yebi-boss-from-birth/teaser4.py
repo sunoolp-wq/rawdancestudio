@@ -18,7 +18,7 @@ def plan(t):
     if t<45.02: return 'full', float(np.interp(t,TR['t'],TR['x'])), .5, 1.0
     if t<46.16: return 'full', float(np.interp(t,[45.02,45.6,46.16],[1230,1300,1300])), .45, 1.2+punch(t,45.02)   # 오른쪽 여자애
     if t<47.02: return 'full', float(np.interp(t,[46.16,46.6,47.02],[480,520,570])), .5, 1.2+punch(t,46.16)       # 왼쪽 빨간바지
-    if t<48.58: return 'wide', float(np.interp(t,TR['t'],TR['x'])), .5, 1.0+0.6*punch(t,47.02)                      # 박수 박자 전체샷
+    if t<48.58: return 'wide', 960.0, .5, 1.0                                                                         # 박수 박자 전체샷 (원장님: 확대 없이 다 나오게 → 가로 화면 전체)
     if t<49.32:
         u=(t-48.58)/0.74; u=3*u*u-2*u**3; return 'full', 960.0, .5, 1.0+0.08*u                                    # 달려와 뛰기
     return 'full', 960.0, .5, 1.0+0.04*(t-49.32)/0.24
@@ -49,7 +49,7 @@ while n<N:
             c0=SH*OW/OH; M0=np.float32([[OW/c0,0,-(960-c0/2)*OW/c0],[0,OH/SH,0]])
             bg=cv2.warpAffine(f,M0,(OW,OH),flags=cv2.INTER_LINEAR)
             bg=cv2.GaussianBlur(cv2.resize(bg,(OW//8,OH//8)),(0,0),3); bg=cv2.resize(bg,(OW,OH)).astype(np.float32)*0.45
-            BW=1215/z; BH=SH/z; bx=min(max(960+(cx-960)*0.5,BW/2),SW-BW/2)
+            BW=SW/z; BH=SH/z; bx=min(max(960+(cx-960)*0.5,BW/2),SW-BW/2)
             bh=int(OW*BH/BW); fg=cv2.resize(f[int(SH/2-BH/2):int(SH/2+BH/2), int(bx-BW/2):int(bx+BW/2)],(OW,bh),interpolation=cv2.INTER_AREA)
             y0=int(OH*0.47-bh/2); bg[y0:y0+bh]=fg; g=bg
         g=np.clip((g/255)**1.12*255*0.92*vig,0,255)      # 티저용 조금 더 어둡게 + 가장자리 어둡게

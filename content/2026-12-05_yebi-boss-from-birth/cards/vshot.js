@@ -1,2 +1,2 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});
-for(const n of ['vtitle1','vtitle2','vtitle3','vsoon','vband']){await p.goto('file://'+process.cwd()+'/'+n+'.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(200);await p.screenshot({path:n+'.png',omitBackground:true});}await b.close();})();
+for(const n of ['vtitle1','vtitle2','vtitle3','vsoon','vband','vend2']){await p.goto('file://'+process.cwd()+'/'+n+'.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(200);await p.screenshot({path:n+'.png',omitBackground:true});}await b.close();})();

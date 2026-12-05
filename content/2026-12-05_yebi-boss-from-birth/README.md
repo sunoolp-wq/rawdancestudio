@@ -44,3 +44,8 @@
 - 4명 영상을 사람 따라 부드럽게 패닝·살짝 확대 (`teaser2.py`의 K) → 달려와 점프 → 단체 공중 0.25초 → 베이스 쾅에 암전 → 0.55초 뒤 BOSS FROM BIRTH / COMING SOON / @rawdance_suwon
 - 티저용으로 조금 더 어둡게 + 가장자리 어둡게(비네트). 로비 2인·단체 안무·하이파이브 엔딩은 안 보여줌
 - 다시 만들기: 4차 `build4.sh final`이 만든 `base4.mp4`(확대 전) 필요 → `python3 teaser2.py preview` / `final`
+
+## 릴스 티저 3안 (2026-12-05) — 원장님 "무빙은 좋은데 애매하게 잘린 게 아쉬움"
+- A `teaser3.py`: 세로 꽉 찬 화면 유지. `det.py`(mediapipe 사람 인식, 모델 efficientdet_lite2)로 사람 위치 → `track.py`가 화면 가장자리가 사람 몸을 덜 자르는 경로로 패닝, 확대 없음
+- B `teaser3b.py`: 가운데 넓게(4명 다 보이게) + 위아래는 같은 영상을 흐리고 어둡게 채움
+- 필요: `pip install --target <폴더> mediapipe`, `apt-get install libegl1 libgles2`

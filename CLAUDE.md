@@ -61,5 +61,5 @@ https://claude.ai/artifact/VW1Kj7Etrv2WkHwZ3FANMV — 팀원별 상태, 작업 �
 5. **결과물 저장.** 산출물은 `content/YYYY-MM-DD_<주제>/` 폴더에 채널별 파일(`promo-video.md`, `edit-guide.md`, `subtitles.srt`, `naver-blog.md`, `naver-clip.md`, `smartplace.md`, `instagram.md`, `tiktok.md`, `daangn.md`, `youtube.md`)로 저장한다. 리포트는 `content/reports/`에 저장한다.
 6. **발행 전 검수.** 외부에 게시될 문구는 반드시 `compliance-checker`를 거친다.
    영상 결과물은 원장님께 보내기 전에 `render-qa`로 화면 검수를 거친다 (2026-11-25).
-   영상은 **먼저 저화질(960x540) 미리보기로 렌더 → 검수 → 원장님께 보내 OK 받은 뒤 고화질(1920x1080) 렌더**한다 (원장님 2026-12-05, 시간·토큰 절약).
+   영상은 **먼저 저화질(960x540) 미리보기로 렌더 → 검수 → 원장님께 보내 OK 받은 뒤 고화질(1920x1080) 렌더**한다 (원장님 2026-12-05, 시간·토큰 절약). 단, **스토리·선생님 영상은 미리보기 없이 바로 고화질**.
 7. 모든 결과물은 한국어로, 바로 복사해 붙여넣을 수 있는 형태로 쓴다.

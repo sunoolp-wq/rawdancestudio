@@ -12,6 +12,7 @@
 - `docs/blog-log.md`: 블로그 발행 기록 (메인 키워드 겹침 방지).
 - `docs/naver-ranking.md`: 네이버 플레이스 검색 순위 전략 (목표 키워드 단계, 하지 않는 것).
 - `docs/instagram-ads.md`: 인스타 릴스 광고 타깃·예산·음원 규칙.
+- `docs/youtube-shorts.md`: 유튜브 수업 영상 → 쌤 쇼츠 (맥에서 받기·만들기·예약, 하루 1개).
 - `docs/promo-video-catalog.md`: 홍보영상 메뉴판 (영상 종류 10가지와 기본값).
 - `brand/timetable-a-hall-2026-10.png`, `brand/timetable-b-hall-2026-10.png`: A·B홀 주간 시간표 원본.
 

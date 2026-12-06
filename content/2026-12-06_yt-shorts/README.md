@@ -3,16 +3,13 @@
 원장님 요청: "유튜브 채널에서 선생이 나온 하이라이트 부분을 숏츠로 자동 발행"
 채널: https://www.youtube.com/@RAWDANCESUWON (수업 영상 약 40개, 제목 형식 `팝핑 | SUNGMI POPPING | 수원 로우 댄스 학원`)
 
-## 샘플
-- `short_SUNGMI_POPPING.mp4` (로컬만, 커밋 안 함): 팝핑 | SUNGMI POPPING (유튜브 --oo1D5pS0k, 드라이브 4K 원본 6.5~36.5초)
-- 30초 · 1080x1920 · 선생님 따라가는 세로 자르기 · 앞 4초 원장님 스타일 제목(POPPING / SUNGMI) · 끝 2.5초 RAW 로고 · 원본 소리
-- render-qa(qa_video.py): 문제 없음
+## 샘플 (2차, 원장님 규칙 반영)
+- `short_SUNGMI_POPPING.mp4` (로컬만, 커밋 안 함): 원본 4.8~31.7초 쌤 따라가기 세로 + 끝 2초 RAW 로고(장면 전환을 덮음) · 소리 끝 1초 줄임 · **영상 위 글자 없음** · 28.9초. render-qa 문제 없음
+- `thumb_SUNGMI_POPPING.jpg`: 쌤 첫 장면(원본 4.4초, 앞 제목 글자가 사라진 직후 정면) + 곡명/이름/장르 3줄
+- 1차(앞 4초 제목 얹기)는 "춤이 자막에 가려" 반려
 
-## 만드는 순서
-    python3 tools/yt-shorts/pick_highlight.py --video 수업.mp4 --len 30          # 소리 크기 + 움직임으로 30초 구간 자동 선택
-    .venv/bin/python tools/class-reel/follow_yolo.py --video 수업.mp4 --start <start> --dur 30 --out 세로.mp4 --pick-x 0.5 --check 확인.jpg
-    node tools/class-reel/add_title.js --video 세로.mp4 --title POPPING --name SUNGMI --at 0.3 --len 4 --outro 2.5 --out short.mp4
-    python3 tools/video-kit/qa_video.py short.mp4
+## 만드는 순서 (원장님 맥)
+`docs/youtube-shorts.md` → `tools/yt-shorts/make_short.py sheet` (받기 + 0.5초 시트) → 눈으로 시작·전환·썸네일 초 고르기 → `make_short.py make` → 원장님 확인 → 유튜브 스튜디오 예약 (하루 1개)
 
 ## 막힌 것 · 정할 것
 - 클라우드에서 유튜브 다운로드는 막힘 (2026-12-06 확인: 목록은 보이지만 영상 받기는 "로봇 아님 로그인" 요구). → 원장님 맥에서 받아야 함.

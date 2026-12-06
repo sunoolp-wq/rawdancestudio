@@ -3,6 +3,8 @@
 //   --len   : 자막 길이(초, 1~5). 춤 시작 전 이 시간 동안 나오고 춤 시작에 딱 사라짐. 짧을수록 글자 켜지고 꺼지는 속도가 알아서 빨라짐 (원장님 2026-11-17)
 //   --outro : 끝 로고 길이(초). 영상 마지막 이 시간 위에 검은 화면 + RAW 로고를 덮음. 소리는 영상 소리 그대로 이어짐 ("화면 전환되고도 음원이 이어지게")
 //   --at / --end : 자막 시작 시각 / 자막이 끝나는 시각 (예전 방식)
+//   --notitle 1 : 영상 위 자막 없이 끝 로고만 (유튜브 쇼츠, 원장님 2026-12-06 "춤이 자막에 가려")
+//   --fade 초 : 끝 소리 줄이기 길이 (기본 1.5, 쇼츠는 1)
 const { renderFrames, ffmpeg } = require('../pw.js'); const fs = require('fs'), os = require('os'); const path = require('path');
 const { execFileSync } = require('child_process');
 const A = {}; process.argv.slice(2).forEach((v, i, a) => { if (v.startsWith('--')) A[v.slice(2)] = a[i + 1]; });
@@ -40,17 +42,18 @@ const probe = (args) => execFileSync('ffprobe', ['-v', 'error', ...args, A.video
   const hasA = probe(['-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0']) !== '';
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'raw-title-'));
   try {
-    const seqT = await renderFrames({ file: path.join(__dirname, 'title.html'), n: Math.round(LEN * FPS), fps: FPS, dir: path.join(tmp, 't'),
+    const NOT = !!A.notitle, FADE = +(A.fade || 1.5);
+    const seqT = NOT ? null : await renderFrames({ file: path.join(__dirname, 'title.html'), n: Math.round(LEN * FPS), fps: FPS, dir: path.join(tmp, 't'),
       setupArg: { title: A.title, name: A.name, track: A.track, y: A.y ? +A.y : undefined, trkdy: A.trkdy ? +A.trkdy : 0, len: LEN } });
-    const ins = ['-y', '-i', A.video, '-framerate', fr, '-i', seqT];
-    let g = `[0:v]scale=1080:1920,setsar=1[v];[1:v]format=rgba,setpts=PTS+${AT}/TB[o];[v][o]overlay=0:0:eof_action=pass[v1]`, last = 'v1';
+    const ins = ['-y', '-i', A.video, ...(NOT ? [] : ['-framerate', fr, '-i', seqT])];
+    let g = NOT ? `[0:v]scale=1080:1920,setsar=1[v1]` : `[0:v]scale=1080:1920,setsar=1[v];[1:v]format=rgba,setpts=PTS+${AT}/TB[o];[v][o]overlay=0:0:eof_action=pass[v1]`, last = 'v1';
     if (OUTRO > 0) {
       const seqO = await renderFrames({ file: path.join(__dirname, 'outro.html'), n: Math.round(OUTRO * FPS), fps: FPS, dir: path.join(tmp, 'o') });
       ins.push('-framerate', fr, '-i', seqO);
-      g += `;[2:v]format=rgba,setpts=PTS+${Math.max(0, VD - OUTRO).toFixed(3)}/TB[e];[v1][e]overlay=0:0:eof_action=repeat[v2]`; last = 'v2';
+      g += `;[${NOT ? 1 : 2}:v]format=rgba,setpts=PTS+${Math.max(0, VD - OUTRO).toFixed(3)}/TB[e];[v1][e]overlay=0:0:eof_action=repeat[v2]`; last = 'v2';
     }
     g += `;[${last}]format=yuv420p,setsar=1[vout]`;
-    const aud = hasA ? ['-map', '0:a', '-af', `afade=t=out:st=${Math.max(0, VD - 1.5).toFixed(3)}:d=1.5`, '-c:a', 'aac', '-b:a', '256k'] : [];
+    const aud = hasA ? ['-map', '0:a', '-af', `afade=t=out:st=${Math.max(0, VD - FADE).toFixed(3)}:d=${FADE}`, '-c:a', 'aac', '-b:a', '256k'] : [];
     await ffmpeg([...ins, '-filter_complex', g, '-map', '[vout]', ...aud, '-t', VD.toFixed(3),
       '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-movflags', '+faststart', A.out], Math.round(VD * FPS));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
